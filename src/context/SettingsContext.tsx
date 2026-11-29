@@ -17,6 +17,11 @@ const SettingsContext = createContext<SettingsContextType | undefined>(undefined
 const translations: Record<string, Record<Language, string>> = {
   "Free Shipping On All Orders": { EN: "Free Shipping On All Orders", SI: "සියලුම ඇණවුම් සඳහා නොමිලේ ප්‍රවාහනය", AR: "شحن مجاني لجميع الطلبات", DE: "Kostenloser Versand für alle Bestellungen", ZH: "所有订单免运费" },
   "Home": { EN: "Home", SI: "මුල් පිටුව", AR: "الرئيسية", DE: "Startseite", ZH: "主页" },
+  "Shop": { EN: "Shop", SI: "සාප්පුව", AR: "متجر", DE: "Shop", ZH: "商店" },
+  "Birthstones": { EN: "Birthstones", SI: "උපත් මැණික්", AR: "أحجار البخت", DE: "Geburtssteine", ZH: "诞生石" },
+  "About Us": { EN: "About Us", SI: "අප ගැන", AR: "من نحن", DE: "Über uns", ZH: "关于我们" },
+  "Blog": { EN: "Blog", SI: "බ්ලොග්", AR: "المدونة", DE: "Blog", ZH: "博客" },
+  "Contact Us": { EN: "Contact Us", SI: "අප අමතන්න", AR: "اتصل بنا", DE: "Kontakt", ZH: "联系我们" },
   "All Gems": { EN: "All Gems", SI: "සියලුම මැණික්", AR: "جميع الأحجار الكريمة", DE: "Alle Edelsteine", ZH: "所有宝石" },
   "Sapphires": { EN: "Sapphires", SI: "නිල් මැණික්", AR: "الياقوت", DE: "Saphire", ZH: "蓝宝石" },
   "Rubies": { EN: "Rubies", SI: "රතු මැණික්", AR: "الياقوت الأحمر", DE: "Rubine", ZH: "红宝石" },
