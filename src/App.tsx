@@ -21,6 +21,10 @@ import Checkout from "@/pages/Checkout";
 import Profile from "@/pages/Profile";
 import ProfileOrders from "@/pages/ProfileOrders";
 import ProfileOrderDetail from "@/pages/ProfileOrderDetail";
+import About from "@/pages/About";
+import Birthstones from "@/pages/Birthstones";
+import Blog from "@/pages/Blog";
+import Contact from "@/pages/Contact";
 
 import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
@@ -107,6 +111,18 @@ function Router() {
       </Route>
       <Route path="/profile/orders/:id">
         <StoreLayout><ProfileOrderDetail /></StoreLayout>
+      </Route>
+      <Route path="/about">
+        <StoreLayout><About /></StoreLayout>
+      </Route>
+      <Route path="/birthstones">
+        <StoreLayout><Birthstones /></StoreLayout>
+      </Route>
+      <Route path="/blog">
+        <StoreLayout><Blog /></StoreLayout>
+      </Route>
+      <Route path="/contact">
+        <StoreLayout><Contact /></StoreLayout>
       </Route>
 
       <Route>
