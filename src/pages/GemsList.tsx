@@ -19,6 +19,13 @@ export default function GemsList() {
   const [page, setPage] = useState(1);
   const limit = 12;
 
+  React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setCategory(params.get("category") || "");
+    setSearch(params.get("search") || "");
+    setPage(1);
+  }, [location, window.location.search]);
+
   const { data, isLoading } = useListGems({
     category: category || undefined,
     search: search || undefined,
