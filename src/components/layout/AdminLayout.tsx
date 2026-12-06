@@ -59,6 +59,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     badge: badgeMap[item.path] || 0,
   }));
 
+  const displayName = user?.name?.replace(/wijaya\s*gems/gi, "Sone Gems") || "Sone Gems Admin";
+
   const SidebarContent = () => (
     <>
       <div className="h-20 flex items-center px-6 border-b border-slate-800 shrink-0">
@@ -70,10 +72,10 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       <div className="p-4 border-b border-slate-800 shrink-0">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-amber-500 font-medium">
-            {user?.name?.charAt(0) || "A"}
+            {displayName.charAt(0) || "S"}
           </div>
           <div>
-            <div className="font-medium text-sm text-slate-200">{user?.name}</div>
+            <div className="font-medium text-sm text-slate-200">{displayName}</div>
             <div className="text-xs text-slate-500 capitalize">{user?.role}</div>
           </div>
         </div>

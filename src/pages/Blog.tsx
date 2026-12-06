@@ -66,7 +66,7 @@ export default function Blog() {
   const { data: apiPosts, isLoading, isError } = useQuery({
     queryKey: ["public", "blogs"],
     queryFn: fetchPublishedBlogs,
-    retry: 1,
+    retry: false,
   });
 
   const posts = isError ? FALLBACK_POSTS : apiPosts ?? [];

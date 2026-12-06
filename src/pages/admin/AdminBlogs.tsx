@@ -81,9 +81,10 @@ export default function AdminBlogs() {
   const [imageUrlInput, setImageUrlInput] = useState("");
   const [uploading, setUploading] = useState(false);
 
-  const { data: blogs = [], isLoading } = useQuery({
+  const { data: blogs = [], isLoading, isError, error, refetch } = useQuery({
     queryKey: ["admin", "blogs"],
     queryFn: fetchAllBlogsAdmin,
+    retry: false,
   });
 
   const invalidateBlogs = () => {
@@ -301,6 +302,24 @@ export default function AdminBlogs() {
               <Skeleton key={i} className="h-64 bg-slate-900 rounded-lg" />
             ))}
         </div>
+      ) : isError ? (
+        <Card className="bg-slate-900 border-red-900/50">
+          <CardContent className="py-12 text-center text-slate-300 space-y-3">
+            <BookOpen className="h-10 w-10 mx-auto text-red-400" />
+            <p className="font-medium text-slate-100">Unable to load blogs from the backend server</p>
+            <p className="text-sm text-slate-400 max-w-lg mx-auto">
+              {(error as any)?.message || "The /api/blogs/all endpoint returned an error."} Please make sure the updated backend server (with the new Blogs routes) is deployed and running.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => refetch()}
+              className="border-slate-700 text-slate-200 hover:bg-slate-800"
+            >
+              Retry
+            </Button>
+          </CardContent>
+        </Card>
       ) : filteredBlogs.length === 0 ? (
         <Card className="bg-slate-900 border-slate-800">
           <CardContent className="py-16 text-center text-slate-400">
