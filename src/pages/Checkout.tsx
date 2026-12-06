@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { DeliveryLocationPicker, isValidCoordinates } from "@/components/DeliveryLocationPicker";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { useCreateOrder } from "@/api-client";
@@ -19,8 +20,6 @@ import { format } from "date-fns";
 type PaymentFlow = "delivery" | "shop" | null;
 type ShopSubFlow = "pay_now" | "appointment" | null;
 
-const MAPS_KEY = (import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY;
-
 export default function Checkout() {
   const { items, total, clearCart } = useCart();
   const { user } = useAuth();
@@ -32,7 +31,7 @@ export default function Checkout() {
   const [shopSubFlow, setShopSubFlow] = useState<ShopSubFlow>(null);
   const [step, setStep] = useState(0);
   const [successOrder, setSuccessOrder] = useState<any>(null);
-  const [isLocating, setIsLocating] = useState(false);
+  const [locationError, setLocationError] = useState("");
   const [deliveryPayment, setDeliveryPayment] = useState<"card" | "cod">("card");
   const formatCurrency = useFormatCurrency();
   const { t } = useSettings();
@@ -49,6 +48,7 @@ export default function Checkout() {
     postalCode: "",
     locationLat: "",
     locationLng: "",
+    deliveryAddress: "",
     locationText: "",
     appointmentDate: "",
     appointmentTime: "",
@@ -101,6 +101,7 @@ export default function Checkout() {
         postalCode: details.postalCode,
         locationLat: parseFloat(details.locationLat) || undefined,
         locationLng: parseFloat(details.locationLng) || undefined,
+        deliveryAddress: details.deliveryAddress || undefined,
         locationText: details.locationText || undefined,
       } : {}),
       ...(shopSubFlow === "appointment" ? {
@@ -208,46 +209,6 @@ export default function Checkout() {
     } catch (err: any) {
       toast({ title: "Payment Initiation Failed", description: err.message, variant: "destructive" });
     }
-  };
-
-  const handleGetLocation = () => {
-    if (!navigator.geolocation) {
-      toast({ title: "Error", description: "Geolocation is not supported by your browser.", variant: "destructive" });
-      return;
-    }
-    setIsLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const { latitude, longitude, accuracy } = position.coords;
-          setDetails(d => ({
-            ...d,
-            locationLat: latitude.toFixed(6),
-            locationLng: longitude.toFixed(6),
-        }));
-        setIsLocating(false);
-
-        if (accuracy > 500) {
-          toast({
-            title: "Location may be inaccurate",
-            description: `Accuracy is about ${Math.round(accuracy)} m. Please use your phone for a better result, or edit the coordinates manually.`,
-            variant: "destructive",
-          });
-        } else {
-          toast({ title: "Success", description: `Location updated (±${Math.round(accuracy)} m).` });
-        }
-      },
-      (error) => {
-        setIsLocating(false);
-        const msg =
-          error.code === error.PERMISSION_DENIED
-            ? "Location permission was denied. Please allow it in your browser settings."
-            : error.code === error.TIMEOUT
-            ? "Location request timed out. Please try again."
-            : "Could not determine your location.";
-        toast({ title: "Error", description: msg, variant: "destructive" });
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-    );
   };
 
   const stepLabels: Record<string, string[]> = {
@@ -465,55 +426,45 @@ export default function Checkout() {
           )}
 
           {step === 2 && flow === "delivery" && (
-            <div className="p-8 md:p-12">
+            <div className="p-6 sm:p-8 md:p-12">
               <h2 className="text-2xl font-serif font-bold mb-2">Confirm Delivery Location</h2>
-              <p className="text-muted-foreground mb-6">Drop a pin or confirm your delivery coordinates so our courier can find you easily.</p>
+              <p className="text-muted-foreground mb-6">
+                Search for your area or tap on the map to pin your exact delivery location.
+              </p>
 
-              {MAPS_KEY ? (
-                <div className="w-full h-72 rounded-md overflow-hidden border border-border mb-6">
-                  <iframe
-                    title="Delivery Location"
-                    className="w-full h-full"
-                    src={`https://www.google.com/maps/embed/v1/place?key=${MAPS_KEY}&q=${details.locationLat},${details.locationLng}&zoom=15`}
-                  />
-                </div>
-              ) : (
-                <div className="w-full h-48 bg-muted rounded-md border border-border flex flex-col items-center justify-center mb-6 relative overflow-hidden">
-                  <div className="absolute inset-0 opacity-10" style={{ backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(0,0,0,0.15) 1px, transparent 0)', backgroundSize: '24px 24px' }} />
-                  <MapPin className="h-10 w-10 text-primary mb-2 z-10" />
-                  <p className="text-sm text-muted-foreground z-10 text-center px-4">
-                    <strong>{details.address}</strong><br />{details.city}, {details.postalCode}
-                  </p>
-                </div>
-              )}
+              <DeliveryLocationPicker
+                latitude={details.locationLat}
+                longitude={details.locationLng}
+                detectedAddress={details.deliveryAddress}
+                locationText={details.locationText}
+                onLocationChange={(lat, lng) => {
+                  setLocationError("");
+                  setDetails((d) => ({ ...d, locationLat: lat, locationLng: lng }));
+                }}
+                onDetectedAddressChange={(addr) =>
+                  setDetails((d) => ({ ...d, deliveryAddress: addr }))
+                }
+                onLocationTextChange={(val) =>
+                  setDetails((d) => ({ ...d, locationText: val }))
+                }
+                errorMessage={locationError}
+              />
 
-              <div className="bg-muted/40 rounded-md p-4 border border-border mb-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
-                  <p className="text-sm font-medium">Precise Location (optional)</p>
-                  <Button type="button" variant="outline" size="sm" onClick={handleGetLocation} disabled={isLocating}>
-                    {isLocating ? <Loader2 className="h-3 w-3 animate-spin mr-2" /> : <MapPin className="h-3 w-3 mr-2" />}
-                    Get My Location
-                  </Button>
-                </div>
-                <div className="grid grid-cols-2 gap-4 mb-3">
-                  <div className="space-y-1">
-                    <Label className="text-xs">Latitude</Label>
-                    <Input value={details.locationLat} onChange={updateDetail("locationLat")} placeholder="6.9271" />
-                  </div>
-                  <div className="space-y-1">
-                    <Label className="text-xs">Longitude</Label>
-                    <Input value={details.locationLng} onChange={updateDetail("locationLng")} placeholder="79.8612" />
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-xs">Location Description (landmark / directions)</Label>
-                  <Input value={details.locationText} onChange={updateDetail("locationText")} placeholder="e.g. Near the temple, blue gate house" />
-                </div>
-              </div>
-
-              <div className="flex justify-between">
+              <div className="flex justify-between mt-6">
                 <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
-                <Button onClick={() => setStep(3)} size="lg">Confirm Location <ChevronRight className="ml-2 h-4 w-4" /></Button>
+                <Button
+                  onClick={() => {
+                    if (!isValidCoordinates(details.locationLat, details.locationLng)) {
+                      setLocationError("Please select a valid delivery location on the map before continuing.");
+                      return;
+                    }
+                    setLocationError("");
+                    setStep(3);
+                  }}
+                  size="lg"
+                >
+                  Confirm Location <ChevronRight className="ml-2 h-4 w-4" />
+                </Button>
               </div>
             </div>
           )}

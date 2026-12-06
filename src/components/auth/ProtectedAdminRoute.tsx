@@ -29,4 +29,5 @@ export function ProtectedAdminRoute({ permission, children }: ProtectedAdminRout
   }
 
   return <>{children}</>;
+
 }

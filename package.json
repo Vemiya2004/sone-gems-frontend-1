@@ -44,6 +44,7 @@
     "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "*",
     "@tanstack/react-query": "*",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "*",
     "@types/react": "*",
     "@types/react-dom": "*",
@@ -75,6 +76,7 @@
   },
   "dependencies": {
     "@react-oauth/google": "^0.13.5",
-    "@tanstack/react-query": "*"
+    "@tanstack/react-query": "*",
+    "leaflet": "^1.9.4"
   }
 }

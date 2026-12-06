@@ -292,31 +292,41 @@ export default function AdminOrders() {
                           <div>
                             <p>{sd.address}{sd.addressLine2 && `, ${sd.addressLine2}`}</p>
                             <p>{sd.city}, {sd.postalCode}</p>
+                            {sd.deliveryAddress && (
+                              <p className="text-xs text-slate-300 mt-1">
+                                <span className="text-slate-400">Map Address:</span> {sd.deliveryAddress}
+                              </p>
+                            )}
                             {sd.locationText && <p className="text-xs italic mt-1">{sd.locationText}</p>}
                             {sd.locationLat && sd.locationLng && (
-                              <div className="flex flex-wrap gap-2 mt-2">
-                                <Button asChild size="sm" variant="outline" className="border-slate-700 text-slate-300 h-8">
-                                  <a
-                                    href={`https://www.google.com/maps/dir/?api=1&destination=${sd.locationLat},${sd.locationLng}`}
-                                    target="_blank"
-                                    rel="noreferrer"
+                              <div className="space-y-2 mt-2">
+                                <p className="text-xs text-slate-400">
+                                  Coordinates: {sd.locationLat}, {sd.locationLng}
+                                </p>
+                                <div className="flex flex-wrap gap-2">
+                                  <Button asChild size="sm" variant="outline" className="border-slate-700 text-slate-300 h-8">
+                                    <a
+                                      href={`https://www.google.com/maps?q=${sd.locationLat},${sd.locationLng}`}
+                                      target="_blank"
+                                      rel="noreferrer"
+                                    >
+                                      <MapPin className="h-3.5 w-3.5 mr-1" /> View Delivery Location
+                                    </a>
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="border-slate-700 text-slate-300 h-8"
+                                    onClick={() => {
+                                      navigator.clipboard.writeText(
+                                        `https://www.google.com/maps?q=${sd.locationLat},${sd.locationLng}`
+                                      );
+                                      toast({ title: "Map link copied" });
+                                    }}
                                   >
-                                    <MapPin className="h-3.5 w-3.5 mr-1" /> Open in Maps
-                                  </a>
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="border-slate-700 text-slate-300 h-8"
-                                  onClick={() => {
-                                    navigator.clipboard.writeText(
-                                      `https://www.google.com/maps/dir/?api=1&destination=${sd.locationLat},${sd.locationLng}`
-                                    );
-                                    toast({ title: "Map link copied" });
-                                  }}
-                                >
-                                  Copy link
-                                </Button>
+                                    Copy link
+                                  </Button>
+                                </div>
                               </div>
                             )}
                             {!sd.locationLat && sd.address && (
