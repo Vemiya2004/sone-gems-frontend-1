@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useListOrders } from "@/api-client";
@@ -12,11 +12,11 @@ import {
   Settings,
   LogOut,
   CalendarDays,
-  Menu
+  BookOpen
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ADMIN_NAV_CONFIG } from "@/lib/adminNav";
+import { MobileAdminRadialNav } from "@/components/layout/MobileAdminRadialNav";
 
 const ICONS: Record<string, any> = {
   "/admin/dashboard": LayoutDashboard,
@@ -26,6 +26,7 @@ const ICONS: Record<string, any> = {
   "/admin/analytics": PieChart,
   "/admin/staff": Users,
   "/admin/menu": MenuSquare,
+  "/admin/blogs": BookOpen,
   "/admin/settings": Settings,
 };
 
@@ -33,7 +34,6 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { logout, user, permissions } = useAuth();
   const { data: orders } = useListOrders();
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isAdmin = user?.role === "admin";
 
@@ -52,11 +52,18 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     ? ADMIN_NAV_CONFIG
     : ADMIN_NAV_CONFIG.filter((item) => permissions.includes(item.permission));
 
+  const radialItems = visibleNavItems.map((item) => ({
+    label: item.label,
+    path: item.path,
+    icon: ICONS[item.path] || LayoutDashboard,
+    badge: badgeMap[item.path] || 0,
+  }));
+
   const SidebarContent = () => (
     <>
       <div className="h-20 flex items-center px-6 border-b border-slate-800 shrink-0">
-        <Link href="/admin/dashboard" className="flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
-          <span className="font-serif text-xl font-bold tracking-tight text-amber-500">Head Admin</span>
+        <Link href="/admin/dashboard" className="flex items-center gap-2">
+          <span className="font-serif text-xl font-bold tracking-tight text-amber-500">Sone Gems</span>
         </Link>
       </div>
       
@@ -78,7 +85,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           const isActive = location === item.path || location.startsWith(item.path + "/");
           const badge = badgeMap[item.path] || 0;
           return (
-            <Link key={item.path} href={item.path} onClick={() => setIsMobileMenuOpen(false)}>
+            <Link key={item.path} href={item.path}>
               <span className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors text-sm font-medium ${
                 isActive 
                   ? 'bg-amber-500/10 text-amber-500' 
@@ -118,17 +125,11 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1 md:ml-64 min-h-screen flex flex-col min-w-0">
         <header className="h-20 bg-slate-900/50 backdrop-blur border-b border-slate-800 sticky top-0 z-30 px-4 md:px-8 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-4">
-            <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden text-slate-300">
-                  <Menu className="h-6 w-6" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-64 p-0 bg-slate-900 border-r-slate-800 flex flex-col">
-                <SidebarContent />
-              </SheetContent>
-            </Sheet>
+          <div className="flex items-center gap-3">
+            <Link href="/admin/dashboard" className="md:hidden font-serif text-lg font-bold text-amber-500 shrink-0">
+              Sone Gems
+            </Link>
+            <span className="md:hidden text-slate-700">/</span>
             <h2 className="text-lg font-medium text-slate-200 capitalize truncate">
               {location.split("/").pop()?.replace("-", " ") || "Dashboard"}
             </h2>
@@ -139,10 +140,16 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             </Button>
           </div>
         </header>
-        <div className="p-4 md:p-8 overflow-x-auto flex-1">
+        <div className="p-4 md:p-8 pb-24 md:pb-8 overflow-x-auto flex-1">
           {children}
         </div>
       </main>
+
+      <MobileAdminRadialNav
+        items={radialItems}
+        currentPath={location}
+        onLogout={handleLogout}
+      />
     </div>
   );
 }

@@ -12,6 +12,7 @@ export const ADMIN_NAV_CONFIG: AdminNavConfig[] = [
   { label: "Analytics", path: "/admin/analytics", permission: "analytics" },
   { label: "Staff", path: "/admin/staff", permission: "staff" },
   { label: "Menu & Catalog", path: "/admin/menu", permission: "menu" },
+  { label: "Blogs", path: "/admin/blogs", permission: "blogs" },
   { label: "Settings", path: "/admin/settings", permission: "settings" },
 ];
 

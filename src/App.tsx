@@ -32,6 +32,7 @@ import AdminOrders from "@/pages/admin/AdminOrders";
 import AdminAnalytics from "@/pages/admin/AdminAnalytics";
 import AdminAppointments from "@/pages/admin/AdminAppointments";
 import AdminMenu from "@/pages/admin/AdminMenu";
+import AdminBlogs from "@/pages/admin/AdminBlogs";
 import AdminRevenue from "@/pages/admin/AdminRevenue";
 import AdminStaff from "@/pages/admin/AdminStaff";
 import AdminSettings from "@/pages/admin/AdminSettings";
@@ -75,6 +76,9 @@ function Router() {
       </Route>
       <Route path="/admin/menu">
         {() => <ProtectedAdminRoute permission="menu"><AdminMenu /></ProtectedAdminRoute>}
+      </Route>
+      <Route path="/admin/blogs">
+        {() => <ProtectedAdminRoute permission="blogs"><AdminBlogs /></ProtectedAdminRoute>}
       </Route>
       <Route path="/admin/settings">
         {() => <ProtectedAdminRoute permission="settings"><AdminSettings /></ProtectedAdminRoute>}
