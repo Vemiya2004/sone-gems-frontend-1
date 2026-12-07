@@ -34,7 +34,7 @@ const BASE_CATEGORIES = [
 ];
 
 const getApiBase = () => {
-  const domain = (import.meta as any).env?.VITE_API_URL || "";
+  const domain = (import.meta as any).env?.VITE_API_URL || "https://sone-gems-backend.onrender.com";
   return domain;
 };
 
@@ -168,7 +168,12 @@ export default function AdminMenu() {
   const [bannerUploading, setBannerUploading] = useState(false);
   const bannerImageRef = useRef<HTMLInputElement>(null);
   const [bannerForm, setBannerForm] = useState({
-    image: "", expiryDays: "", linkedGemId: "", linkedCategory: "", isActive: true,
+    image: "",
+    bannerType: "offer" as "offer" | "hero",
+    expiryDays: "",
+    linkedGemId: "",
+    linkedCategory: "",
+    isActive: true,
   });
 
   const handleBannerImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -194,6 +199,7 @@ export default function AdminMenu() {
       : undefined;
     const payload: any = {
       image: bannerForm.image,
+      bannerType: bannerForm.bannerType,
       expiryDate,
       linkedGemId: bannerForm.linkedGemId || undefined,
       linkedCategory: bannerForm.linkedCategory || undefined,
@@ -212,10 +218,28 @@ export default function AdminMenu() {
     }
   };
 
+  const openCreateBanner = (type: "offer" | "hero") => {
+    setEditingBannerId(null);
+    setBannerForm({
+      image: "",
+      bannerType: type,
+      expiryDays: "",
+      linkedGemId: "",
+      linkedCategory: "",
+      isActive: true,
+    });
+    setIsBannerModalOpen(true);
+  };
+
   const openEditBanner = (b: any) => {
     setEditingBannerId(b.id);
     setBannerForm({
-      image: b.image, expiryDays: "", linkedGemId: b.linkedGemId || "", linkedCategory: b.linkedCategory || "", isActive: b.isActive,
+      image: b.image,
+      bannerType: b.bannerType === "hero" ? "hero" : "offer",
+      expiryDays: "",
+      linkedGemId: b.linkedGemId || "",
+      linkedCategory: b.linkedCategory || "",
+      isActive: b.isActive,
     });
     setIsBannerModalOpen(true);
   };
@@ -287,7 +311,75 @@ export default function AdminMenu() {
 
   const gems = gemsData?.gems || [];
   const banners = Array.isArray(bannersRaw) ? bannersRaw : [];
+  const offerBanners = banners.filter((b: any) => b.bannerType !== "hero");
+  const heroBanners = banners.filter((b: any) => b.bannerType === "hero");
   const offers = Array.isArray(offersData) ? offersData : [];
+
+  const renderBannerTabContent = (list: any[], type: "offer" | "hero") => (
+    <Card className="bg-slate-900 border-slate-800">
+      <CardContent className="p-0">
+        <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
+          <span className="text-slate-400 text-sm">
+            {list.length} {type === "hero" ? "hero" : "offer"} banner{list.length !== 1 ? "s" : ""}
+          </span>
+          <Button className="bg-amber-600 hover:bg-amber-700 text-white" onClick={() => openCreateBanner(type)}>
+            <Plus className="h-4 w-4 mr-2" /> Add {type === "hero" ? "Hero Banner" : "Offer Banner"}
+          </Button>
+        </div>
+
+        {list.length === 0 ? (
+          <div className="p-12 text-center text-slate-500">
+            <ImageIcon className="h-12 w-12 mx-auto mb-4 opacity-30" />
+            <p>
+              {type === "hero"
+                ? "No hero banners yet. Add banners to display in the top homepage hero slider."
+                : "No offer banners yet. Add promotional banners to display above Featured Gems."}
+            </p>
+          </div>
+        ) : (
+          <div className="divide-y divide-slate-800">
+            {list.map((banner: any) => (
+              <div key={banner.id} className="p-4 flex items-center gap-4">
+                <img src={banner.image} alt="" className="w-24 h-14 object-cover rounded border border-slate-700 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap gap-2 text-xs">
+                    {banner.linkedCategory && (
+                      <Badge variant="outline" className="border-blue-500/30 text-blue-400">
+                        Category: {banner.linkedCategory}
+                      </Badge>
+                    )}
+                    {banner.linkedGemId && (
+                      <Badge variant="outline" className="border-purple-500/30 text-purple-400">
+                        Linked Gem
+                      </Badge>
+                    )}
+                    {banner.expiryDate && (
+                      <Badge variant="outline" className="border-slate-700 text-slate-500">
+                        <Calendar className="h-3 w-3 mr-1" />
+                        Expires: {new Date(banner.expiryDate).toLocaleDateString()}
+                      </Badge>
+                    )}
+                    {!banner.isActive && (
+                      <Badge variant="outline" className="border-red-500/30 text-red-400">Inactive</Badge>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Switch checked={banner.isActive} onCheckedChange={() => handleToggleBanner(banner.id, banner.isActive)} />
+                  <Button size="icon" variant="ghost" onClick={() => openEditBanner(banner)}>
+                    <Edit className="h-4 w-4 text-blue-400" />
+                  </Button>
+                  <Button size="icon" variant="ghost" onClick={() => handleDeleteBanner(banner.id)}>
+                    <Trash2 className="h-4 w-4 text-red-400" />
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
 
   return (
     <AdminLayout>
@@ -296,9 +388,10 @@ export default function AdminMenu() {
       </div>
 
       <Tabs defaultValue="gems" className="w-full">
-        <TabsList className="bg-slate-900 border border-slate-800 mb-6">
+        <TabsList className="bg-slate-900 border border-slate-800 mb-6 flex-wrap h-auto">
           <TabsTrigger value="gems" className="data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100">Gems</TabsTrigger>
-          <TabsTrigger value="banners" className="data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100">Banners</TabsTrigger>
+          <TabsTrigger value="banners" className="data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100">Offer Banners</TabsTrigger>
+          <TabsTrigger value="hero-banners" className="data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100">Hero Banners</TabsTrigger>
           <TabsTrigger value="offers" className="data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100">Offers</TabsTrigger>
         </TabsList>
 
@@ -370,63 +463,11 @@ export default function AdminMenu() {
         </TabsContent>
 
         <TabsContent value="banners">
-          <Card className="bg-slate-900 border-slate-800">
-            <CardContent className="p-0">
-              <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
-                <span className="text-slate-400 text-sm">{banners.length} banner{banners.length !== 1 ? "s" : ""}</span>
-                <Button className="bg-amber-600 hover:bg-amber-700 text-white" onClick={() => { setEditingBannerId(null); setBannerForm({ image: "", expiryDays: "", linkedGemId: "", linkedCategory: "", isActive: true }); setIsBannerModalOpen(true); }}>
-                  <Plus className="h-4 w-4 mr-2" /> Add Banner
-                </Button>
-              </div>
+          {renderBannerTabContent(offerBanners, "offer")}
+        </TabsContent>
 
-              {banners.length === 0 ? (
-                <div className="p-12 text-center text-slate-500">
-                  <ImageIcon className="h-12 w-12 mx-auto mb-4 opacity-30" />
-                  <p>No banners yet. Add one to display on the homepage slider.</p>
-                </div>
-              ) : (
-                <div className="divide-y divide-slate-800">
-                  {banners.map((banner: any) => (
-                    <div key={banner.id} className="p-4 flex items-center gap-4">
-                      <img src={banner.image} alt="" className="w-24 h-14 object-cover rounded border border-slate-700 shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <div className="flex flex-wrap gap-2 text-xs">
-                          {banner.linkedCategory && (
-                            <Badge variant="outline" className="border-blue-500/30 text-blue-400">
-                              Category: {banner.linkedCategory}
-                            </Badge>
-                          )}
-                          {banner.linkedGemId && (
-                            <Badge variant="outline" className="border-purple-500/30 text-purple-400">
-                              Linked Gem
-                            </Badge>
-                          )}
-                          {banner.expiryDate && (
-                            <Badge variant="outline" className="border-slate-700 text-slate-500">
-                              <Calendar className="h-3 w-3 mr-1" />
-                              Expires: {new Date(banner.expiryDate).toLocaleDateString()}
-                            </Badge>
-                          )}
-                          {!banner.isActive && (
-                            <Badge variant="outline" className="border-red-500/30 text-red-400">Inactive</Badge>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <Switch checked={banner.isActive} onCheckedChange={() => handleToggleBanner(banner.id, banner.isActive)} />
-                        <Button size="icon" variant="ghost" onClick={() => openEditBanner(banner)}>
-                          <Edit className="h-4 w-4 text-blue-400" />
-                        </Button>
-                        <Button size="icon" variant="ghost" onClick={() => handleDeleteBanner(banner.id)}>
-                          <Trash2 className="h-4 w-4 text-red-400" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+        <TabsContent value="hero-banners">
+          {renderBannerTabContent(heroBanners, "hero")}
         </TabsContent>
 
         <TabsContent value="offers">
@@ -604,7 +645,11 @@ export default function AdminMenu() {
       <Dialog open={isBannerModalOpen} onOpenChange={setIsBannerModalOpen}>
         <DialogContent className="bg-slate-900 border-slate-800 text-slate-100 max-w-lg">
           <DialogHeader>
-            <DialogTitle>{editingBannerId ? "Edit Banner" : "Add New Banner"}</DialogTitle>
+            <DialogTitle>
+              {editingBannerId
+                ? `Edit ${bannerForm.bannerType === "hero" ? "Hero Banner" : "Offer Banner"}`
+                : `Add New ${bannerForm.bannerType === "hero" ? "Hero Banner" : "Offer Banner"}`}
+            </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSaveBanner} className="space-y-5 pt-2">
             <div className="space-y-2">
@@ -622,6 +667,12 @@ export default function AdminMenu() {
                 </Label>
               )}
               <input ref={bannerImageRef} id="banner-image-upload" type="file" className="hidden" accept="image/*" onChange={handleBannerImageUpload} disabled={bannerUploading} />
+              <Input
+                placeholder="Or paste image URL..."
+                value={bannerForm.image}
+                onChange={(e) => setBannerForm(f => ({ ...f, image: e.target.value }))}
+                className="bg-slate-950 border-slate-800 text-xs"
+              />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
