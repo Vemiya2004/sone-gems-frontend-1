@@ -218,10 +218,6 @@ export default function Home() {
               >
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
                   <div>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/10 text-red-600 dark:text-red-400 text-xs font-semibold uppercase tracking-wider mb-2">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>Special Promotions</span>
-                    </div>
                     <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground">
                       Offer Banners
                     </h2>
