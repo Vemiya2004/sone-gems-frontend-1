@@ -29,8 +29,8 @@ import { Plus, Edit, Trash2, Image as ImageIcon, Loader2, Tag, X, Upload, Toggle
 import { useToast } from "@/hooks/use-toast";
 
 const BASE_CATEGORIES = [
-  "Blue Sapphire", "Ruby", "Padparadscha", "Teal Sapphire",
-  "Yellow Sapphire", "Emerald", "Alexandrite", "Spinel", "Other"
+  "Sapphire", "Ruby", "Emerald", "Alexandrite", "Cat's Eye", "Spinel",
+  "Blue Sapphire", "Padparadscha", "Teal Sapphire", "Yellow Sapphire", "Other"
 ];
 
 const getApiBase = () => {
@@ -92,7 +92,8 @@ export default function AdminMenu() {
   const [customCategories, setCustomCategories] = useState<string[]>([]);
   const gemImageInputRef = useRef<HTMLInputElement>(null);
 
-  const allCategories = [...BASE_CATEGORIES, ...customCategories];
+  const gemCategoriesFromDb = (gemsData?.gems || []).map((g) => g.category).filter(Boolean);
+  const allCategories = Array.from(new Set([...BASE_CATEGORIES, ...gemCategoriesFromDb, ...customCategories]));
 
   const initialGemForm = {
     name: "", description: "", price: 0, category: "", stock: 1,
@@ -257,7 +258,7 @@ export default function AdminMenu() {
     };
     if (editingOfferId) {
       updateOffer.mutate({ id: editingOfferId, data: payload }, {
-        onSuccess: () => { toast({ title: "Offer updated" }); setIsOfferModalOpen(false); refetchOffers(); },
+        onSuccess: () => { toast({ title: "Offer updated" }); setIsOfferModalOpen(false); refetchOffers(); refetchGems(); },
         onError: (err: any) => toast({ title: "Error", description: err.message, variant: "destructive" }),
       });
     } else {

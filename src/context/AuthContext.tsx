@@ -15,10 +15,18 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function sanitizeUser(u: User | null): User | null {
+  if (!u) return null;
+  const name = u.name ? u.name.replace(/wijaya\s*gems/gi, "Sone Gems") : u.name;
+  const email =
+    u.email && /wijayagems/i.test(u.email) ? "admin@sonegems.store" : u.email;
+  return { ...u, name, email };
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(() => {
     const saved = localStorage.getItem("wg_user");
-    return saved ? JSON.parse(saved) : null;
+    return saved ? sanitizeUser(JSON.parse(saved)) : null;
   });
 
   const [token, setToken] = useState<string | null>(() => {
@@ -35,12 +43,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = (newToken: string, newUser: User) => {
+    const cleanUser = sanitizeUser(newUser) as User;
     setToken(newToken);
-    setUser(newUser);
-    const perms = (newUser as any)?.permissions || [];
+    setUser(cleanUser);
+    const perms = (cleanUser as any)?.permissions || [];
     setPermissions(perms);
     localStorage.setItem("wg_token", newToken);
-    localStorage.setItem("wg_user", JSON.stringify(newUser));
+    localStorage.setItem("wg_user", JSON.stringify(cleanUser));
     localStorage.setItem("wg_permissions", JSON.stringify(perms));
   };
 

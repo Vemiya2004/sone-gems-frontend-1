@@ -1,8 +1,9 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
-import { LogOut, User, ShoppingBag, Settings } from "lucide-react";
+import { LogOut, User, ShoppingBag, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { getFirstAllowedAdminPath } from "@/lib/adminNav";
 
 interface ProfileLayoutProps {
   children: React.ReactNode;
@@ -10,7 +11,8 @@ interface ProfileLayoutProps {
 
 export function ProfileLayout({ children }: ProfileLayoutProps) {
   const [location, setLocation] = useLocation();
-  const { user, logout } = useAuth();
+  const { user, logout, isStaff, isAdmin, permissions } = useAuth();
+  const adminHomePath = getFirstAllowedAdminPath(isAdmin, permissions);
 
   const handleLogout = () => {
     logout();
@@ -54,6 +56,14 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                     </Link>
                   );
                 })}
+                {isStaff && (
+                  <Link href={adminHomePath}>
+                    <span className="flex items-center gap-3 px-4 py-3 rounded-md transition-colors text-primary hover:bg-primary/10 font-medium">
+                      <LayoutDashboard className="h-5 w-5" />
+                      Admin Dashboard
+                    </span>
+                  </Link>
+                )}
                 <Button 
                   variant="ghost" 
                   className="w-full justify-start text-muted-foreground hover:text-destructive hover:bg-destructive/10 mt-4 px-4"

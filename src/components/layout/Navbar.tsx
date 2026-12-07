@@ -12,12 +12,14 @@ import {
   ChevronRight,
   Sparkles,
   ArrowRight,
-  Gem
+  Gem,
+  LayoutDashboard
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSettings, Language, Currency } from "@/context/SettingsContext";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
+import { getFirstAllowedAdminPath } from "@/lib/adminNav";
 
 interface SubCategoryItem {
   name: string;
@@ -109,10 +111,11 @@ const SHOP_CATEGORIES: CategoryGroup[] = [
 ];
 
 export function Navbar() {
-  const { isAuthenticated, isStaff } = useAuth();
+  const { isAuthenticated, isStaff, isAdmin, permissions } = useAuth();
   const { itemCount } = useCart();
   const { language, setLanguage, currency, setCurrency, t } = useSettings();
   const [location, setLocation] = useLocation();
+  const adminHomePath = getFirstAllowedAdminPath(isAdmin, permissions);
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -326,7 +329,7 @@ export function Navbar() {
                   {isStaff && (
                     <div className="pt-4 border-t border-border">
                       <Link
-                        href="/admin/dashboard"
+                        href={adminHomePath}
                         onClick={() => setMobileMenuOpen(false)}
                         className="py-2 text-sm font-semibold text-primary flex items-center gap-2"
                       >
@@ -602,6 +605,20 @@ export function Navbar() {
               )}
               <span className="sr-only">Cart</span>
             </Button>
+
+            {isStaff && (
+              <Button
+                variant="outline"
+                size="sm"
+                asChild
+                className="hidden md:inline-flex items-center gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground ml-1"
+              >
+                <Link href={adminHomePath}>
+                  <LayoutDashboard className="h-4 w-4" />
+                  <span>{t("Admin Dashboard")}</span>
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </header>

@@ -6,23 +6,26 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, Tag } from "lucide-react";
 
 export default function GemsList() {
   const [location] = useLocation();
   const searchParams = new URLSearchParams(window.location.search);
   const initialCategory = searchParams.get("category") || "";
   const initialSearch = searchParams.get("search") || "";
+  const initialSaleOnly = searchParams.get("sale") === "true";
   
   const [category, setCategory] = useState(initialCategory);
   const [search, setSearch] = useState(initialSearch);
+  const [saleOnly, setSaleOnly] = useState(initialSaleOnly);
   const [page, setPage] = useState(1);
-  const limit = 12;
+  const limit = saleOnly ? 50 : 12;
 
   React.useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setCategory(params.get("category") || "");
     setSearch(params.get("search") || "");
+    setSaleOnly(params.get("sale") === "true");
     setPage(1);
   }, [location, window.location.search]);
 
@@ -61,7 +64,16 @@ export default function GemsList() {
             />
           </form>
           
-          <div className="flex gap-4">
+          <div className="flex flex-wrap gap-3">
+            <Button
+              type="button"
+              variant={saleOnly ? "default" : "outline"}
+              className={`h-12 px-4 ${saleOnly ? "bg-red-600 hover:bg-red-700 text-white" : ""}`}
+              onClick={() => { setSaleOnly(!saleOnly); setPage(1); }}
+            >
+              <Tag className="h-4 w-4 mr-2" />
+              Special Offers
+            </Button>
             <Select value={category} onValueChange={(val) => { setCategory(val === "all" ? "" : val); setPage(1); }}>
               <SelectTrigger className="w-[180px] h-12">
                 <SelectValue placeholder="Category" />
@@ -74,14 +86,18 @@ export default function GemsList() {
               </SelectContent>
             </Select>
             
-            <Button variant="outline" className="h-12 px-4" onClick={() => { setCategory(""); setSearch(""); setPage(1); }}>
+            <Button variant="outline" className="h-12 px-4" onClick={() => { setCategory(""); setSearch(""); setSaleOnly(false); setPage(1); }}>
               Clear
             </Button>
           </div>
         </div>
 
         <div className="mb-6 flex justify-between items-center text-sm text-muted-foreground">
-          <span>{data?.total || 0} results found</span>
+          <span>
+            {saleOnly
+              ? `${(data?.gems || []).filter(g => g.discountedPrice != null && g.discountedPrice < g.price).length} offer results found`
+              : `${data?.total || 0} results found`}
+          </span>
         </div>
 
         {isLoading ? (
@@ -95,21 +111,26 @@ export default function GemsList() {
               </div>
             ))}
           </div>
-        ) : data?.gems && data.gems.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {data.gems.map(gem => (
-              <GemCard key={gem.id} gem={gem} />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-20 bg-muted/30 border border-dashed rounded-sm">
-            <h3 className="font-serif text-2xl font-medium mb-2">No gemstones found</h3>
-            <p className="text-muted-foreground mb-6">Try adjusting your filters or search terms.</p>
-            <Button onClick={() => { setCategory(""); setSearch(""); setPage(1); }}>
-              Clear All Filters
-            </Button>
-          </div>
-        )}
+        ) : (() => {
+          const displayedGems = saleOnly
+            ? (data?.gems || []).filter((g) => g.discountedPrice != null && g.discountedPrice < g.price)
+            : (data?.gems || []);
+          return displayedGems.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {displayedGems.map(gem => (
+                <GemCard key={gem.id} gem={gem} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-20 bg-muted/30 border border-dashed rounded-sm">
+              <h3 className="font-serif text-2xl font-medium mb-2">No gemstones found</h3>
+              <p className="text-muted-foreground mb-6">Try adjusting your filters or search terms.</p>
+              <Button onClick={() => { setCategory(""); setSearch(""); setSaleOnly(false); setPage(1); }}>
+                Clear All Filters
+              </Button>
+            </div>
+          );
+        })()}
 
         {data && data.totalPages > 1 && (
           <div className="mt-12 flex justify-center gap-2">

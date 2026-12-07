@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useAdminLogin } from "@/api-client";
 import { useAuth } from "@/context/AuthContext";
 import { useToast } from "@/hooks/use-toast";
@@ -78,6 +78,11 @@ export default function AdminLogin() {
               {adminLoginMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
               Authenticate
             </Button>
+            <div className="pt-2 text-center">
+              <Link href="/" className="text-xs text-slate-400 hover:text-amber-400 transition-colors">
+                ← Return to Sone Gems Store
+              </Link>
+            </div>
           </form>
         </CardContent>
       </Card>

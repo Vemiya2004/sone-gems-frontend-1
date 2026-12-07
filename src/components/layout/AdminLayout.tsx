@@ -44,8 +44,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   };
 
   const handleLogout = () => {
-    logout();
-    setLocation("/admin");
+    setLocation("/");
+    setTimeout(() => logout(), 0);
   };
 
   const visibleNavItems = isAdmin

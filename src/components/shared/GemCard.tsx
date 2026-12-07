@@ -30,9 +30,9 @@ export function GemCard({ gem }: { gem: Gem }) {
                 Sold Out
               </Badge>
             )}
-            {!gem.soldOut && gem.discountedPrice && (
-              <Badge className="bg-red-600 hover:bg-red-700 font-medium">
-                Sale
+            {!gem.soldOut && gem.discountedPrice && gem.discountedPrice < gem.price && (
+              <Badge className="bg-red-600 hover:bg-red-700 font-medium text-white">
+                {Math.round((1 - gem.discountedPrice / gem.price) * 100)}% OFF
               </Badge>
             )}
             {gem.isFeatured && (

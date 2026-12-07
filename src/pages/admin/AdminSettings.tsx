@@ -26,8 +26,8 @@ export default function AdminSettings() {
   };
 
   const handleLogout = () => {
-    logout();
-    setLocation("/admin");
+    setLocation("/");
+    setTimeout(() => logout(), 0);
   };
 
   return (

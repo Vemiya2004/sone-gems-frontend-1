@@ -1,14 +1,95 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "wouter";
-import { useGetFeaturedGems, useGetGemCategories } from "@/api-client";
+import {
+  useGetFeaturedGems,
+  useGetGemCategories,
+  useListBanners,
+  useListGems,
+  useListOffers,
+} from "@/api-client";
 import { GemCard } from "@/components/shared/GemCard";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import {
+  Carousel,
+  CarouselApi,
+  CarouselContent,
+  CarouselItem,
+} from "@/components/ui/carousel";
+import { Tag, Sparkles, ArrowRight, Calendar } from "lucide-react";
+
+const DEFAULT_HERO_SLIDES = [
+  { id: "default-1", image: "/images/banner1.png", alt: "Luxury jewelry store interior", href: "/gems" },
+  { id: "default-2", image: "/images/banner2.png", alt: "Sapphires on dark slate", href: "/gems?category=Sapphire" },
+  { id: "default-3", image: "/images/banner3.png", alt: "Jeweler inspecting emerald", href: "/about" },
+];
 
 export default function Home() {
   const { data: featuredGems, isLoading: isFeaturedLoading } = useGetFeaturedGems();
-  const { data: categories, isLoading: isCategoriesLoading } = useGetGemCategories();
+  useGetGemCategories();
+  const { data: bannersData } = useListBanners();
+  const { data: offersData } = useListOffers();
+  const { data: allGemsData } = useListGems({ limit: 50 });
+
+  const [heroApi, setHeroApi] = useState<CarouselApi>();
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
+
+  const activeBanners = Array.isArray(bannersData)
+    ? bannersData.filter(
+        (b: any) => b.isActive && (!b.expiryDate || new Date(b.expiryDate) > new Date())
+      )
+    : [];
+
+  const heroSlides = [
+    ...activeBanners.map((b: any) => ({
+      id: `banner-${b.id}`,
+      image: b.image,
+      alt: b.linkedCategory ? `${b.linkedCategory} collection` : "Sone Gems featured banner",
+      href: b.linkedGemId
+        ? `/gems/${b.linkedGemId}`
+        : b.linkedCategory
+        ? `/gems?category=${encodeURIComponent(b.linkedCategory)}`
+        : "/gems",
+    })),
+    ...DEFAULT_HERO_SLIDES,
+  ];
+
+  // Auto-scroll hero carousel left continuously
+  useEffect(() => {
+    if (!heroApi) return;
+
+    const onSelect = () => {
+      setActiveSlide(heroApi.selectedScrollSnap());
+    };
+    heroApi.on("select", onSelect);
+    onSelect();
+
+    return () => {
+      heroApi.off("select", onSelect);
+    };
+  }, [heroApi]);
+
+  useEffect(() => {
+    if (!heroApi || isHeroPaused || heroSlides.length <= 1) return;
+
+    const timer = window.setInterval(() => {
+      heroApi.scrollNext();
+    }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, [heroApi, isHeroPaused, heroSlides.length]);
+
+  const activeOffers = Array.isArray(offersData)
+    ? offersData.filter(
+        (o: any) => o.isActive && (!o.expiryDate || new Date(o.expiryDate) > new Date())
+      )
+    : [];
+
+  const discountedGems = (allGemsData?.gems || []).filter(
+    (g) => !g.soldOut && g.discountedPrice != null && g.discountedPrice < g.price
+  );
 
   const mockCategories = [
     { name: "Sapphire", image: "/images/sapphire.png" },
@@ -21,24 +102,36 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <section className="relative h-[80vh] min-h-[600px] w-full bg-primary flex items-center">
+      {/* Hero Section with Auto-Scrolling Carousel */}
+      <section
+        className="relative h-[80vh] min-h-[600px] w-full bg-primary flex items-center overflow-hidden"
+        onMouseEnter={() => setIsHeroPaused(true)}
+        onMouseLeave={() => setIsHeroPaused(false)}
+      >
         <div className="absolute inset-0 z-0">
-          <Carousel className="w-full h-full" opts={{ loop: true }}>
-            <CarouselContent className="h-full">
-              <CarouselItem className="h-[80vh] min-h-[600px] relative">
-                <img src="/images/banner1.png" alt="Luxury jewelry store interior" className="w-full h-full object-cover opacity-60" />
-              </CarouselItem>
-              <CarouselItem className="h-[80vh] min-h-[600px] relative">
-                <img src="/images/banner2.png" alt="Sapphires on dark slate" className="w-full h-full object-cover opacity-60" />
-              </CarouselItem>
-              <CarouselItem className="h-[80vh] min-h-[600px] relative">
-                <img src="/images/banner3.png" alt="Jeweler inspecting emerald" className="w-full h-full object-cover opacity-60" />
-              </CarouselItem>
+          <Carousel
+            className="w-full h-full"
+            opts={{ loop: true, align: "start" }}
+            setApi={setHeroApi}
+          >
+            <CarouselContent className="h-full ml-0">
+              {heroSlides.map((slide) => (
+                <CarouselItem
+                  key={slide.id}
+                  className="pl-0 basis-full h-[80vh] min-h-[600px] relative"
+                >
+                  <img
+                    src={slide.image}
+                    alt={slide.alt}
+                    className="w-full h-full object-cover opacity-65"
+                  />
+                </CarouselItem>
+              ))}
             </CarouselContent>
           </Carousel>
           <div className="absolute inset-0 bg-gradient-to-t from-primary/90 via-primary/50 to-transparent pointer-events-none" />
         </div>
-        
+
         <div className="container relative z-10 mx-auto px-4 md:px-6">
           <div className="max-w-2xl text-white">
             <h1 className="font-serif text-5xl md:text-7xl font-bold tracking-tight mb-6 leading-tight">
@@ -57,7 +150,108 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        {/* Slide Indicator Dots */}
+        {heroSlides.length > 1 && (
+          <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2">
+            {heroSlides.map((slide, idx) => (
+              <button
+                key={slide.id}
+                type="button"
+                aria-label={`Go to slide ${idx + 1}`}
+                onClick={() => heroApi?.scrollTo(idx)}
+                className={`h-2 rounded-full transition-all ${
+                  idx === activeSlide
+                    ? "w-8 bg-secondary"
+                    : "w-2 bg-white/50 hover:bg-white/80"
+                }`}
+              />
+            ))}
+          </div>
+        )}
       </section>
+
+      {/* Special Offers Section (shown when active offers exist) */}
+      {(activeOffers.length > 0 || discountedGems.length > 0) && (
+        <section className="py-16 bg-gradient-to-b from-amber-500/10 via-background to-background border-b border-border/60">
+          <div className="container mx-auto px-4 md:px-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-600/10 text-red-600 dark:text-red-400 text-xs font-semibold uppercase tracking-wider mb-3">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>Exclusive Offers</span>
+                </div>
+                <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-3">
+                  Special Gemstone Offers
+                </h2>
+                <div className="h-1 w-20 bg-secondary mb-3" />
+                <p className="text-muted-foreground">
+                  Limited-time savings on selected natural Ceylon gemstones.
+                </p>
+              </div>
+              <Button asChild variant="outline">
+                <Link href="/gems?sale=true">
+                  View All Offers <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
+
+            {activeOffers.length > 0 && (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+                {activeOffers.map((offer: any) => {
+                  const targetHref =
+                    offer.categories?.length === 1
+                      ? `/gems?category=${encodeURIComponent(offer.categories[0])}&sale=true`
+                      : "/gems?sale=true";
+                  return (
+                    <Link key={offer.id} href={targetHref} className="block group">
+                      <div className="h-full rounded-xl border border-red-500/25 bg-card p-5 shadow-sm hover:shadow-md hover:border-red-500/50 transition-all flex items-center justify-between gap-4">
+                        <div className="space-y-1.5 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <Tag className="h-4 w-4 text-red-600 shrink-0" />
+                            <span className="font-serif text-xl font-bold text-foreground">
+                              {offer.percentage}% OFF
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {offer.categories?.length > 0 ? (
+                              offer.categories.map((cat: string) => (
+                                <Badge key={cat} variant="secondary" className="text-xs">
+                                  {cat}
+                                </Badge>
+                              ))
+                            ) : (
+                              <span className="text-xs text-muted-foreground">
+                                {offer.gemIds?.length || 0} selected gemstone
+                                {(offer.gemIds?.length || 0) === 1 ? "" : "s"}
+                              </span>
+                            )}
+                          </div>
+                          {offer.expiryDate && (
+                            <p className="text-xs text-muted-foreground flex items-center gap-1 pt-1">
+                              <Calendar className="h-3 w-3" />
+                              Ends {new Date(offer.expiryDate).toLocaleDateString()}
+                            </p>
+                          )}
+                        </div>
+                        <ArrowRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all shrink-0" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            )}
+
+            {discountedGems.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {discountedGems.slice(0, 4).map((gem) => (
+                  <GemCard key={gem.id} gem={gem} />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
       <section className="py-24 bg-background">
         <div className="container mx-auto px-4 md:px-6">
