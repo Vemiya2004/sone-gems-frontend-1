@@ -91,7 +91,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <h4 className="font-semibold text-foreground">Direct Email</h4>
-                  <p className="text-sm text-muted-foreground mt-1">concierge@sonegems.store</p>
+                  <p className="text-sm text-muted-foreground mt-1">sonezbusiness@gmail.com</p>
                 </div>
               </div>
 

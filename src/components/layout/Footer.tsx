@@ -64,7 +64,7 @@ export function Footer() {
               </li>
               <li className="flex gap-3 text-primary-foreground/70">
                 <Mail size={20} className="shrink-0 text-secondary" />
-                <span>concierge@sonegems.store</span>
+                <span>sonezbusiness@gmail.com</span>
               </li>
             </ul>
           </div>
