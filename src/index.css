@@ -373,6 +373,11 @@ body.christmas-mode header {
   box-shadow: 0 2px 14px -4px rgba(186, 230, 253, 0.45);
 }
 
+body.christmas-mode main h1,
+body.christmas-mode main h2 {
+  cursor: pointer;
+}
+
 body.christmas-mode h1,
 body.christmas-mode h2 {
   text-shadow: 0 -2px 6px rgba(255, 255, 255, 0.85), 0 -4px 12px rgba(186, 230, 253, 0.55);

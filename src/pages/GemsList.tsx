@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useListGems, useGetGemCategories, Gem } from "@/api-client";
 import { GemCard } from "@/components/shared/GemCard";
 import { useCart } from "@/context/CartContext";
@@ -52,18 +52,84 @@ function parseCarat(weight?: string | null): number | null {
   return match ? Number(match[0]) : null;
 }
 
+const COLLECTION_TILES = [
+  {
+    name: "Blue Sapphires",
+    href: "/gems?category=Sapphire&color=blue",
+    image: "/images/sapphire.png",
+  },
+  {
+    name: "Green Sapphire",
+    href: "/gems?category=Sapphire&color=green",
+    image: "/images/emerald.png",
+  },
+  {
+    name: "Yellow Sapphire",
+    href: "/gems?category=Sapphire&color=yellow",
+    image: "https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&q=80&w=600",
+  },
+  {
+    name: "Pink Sapphire",
+    href: "/gems?category=Sapphire&color=pink",
+    image: "/images/spinel.png",
+  },
+  {
+    name: "Padparadscha",
+    href: "/gems?category=Sapphire&color=padparadscha",
+    image: "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&q=80&w=600",
+  },
+  {
+    name: "Teal Sapphire",
+    href: "/gems?category=Sapphire&color=teal",
+    image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&q=80&w=600",
+  },
+  {
+    name: "Ruby",
+    href: "/gems?category=Ruby",
+    image: "/images/ruby.png",
+  },
+  {
+    name: "Emerald",
+    href: "/gems?category=Emerald",
+    image: "/images/emerald.png",
+  },
+  {
+    name: "Alexandrite",
+    href: "/gems?category=Alexandrite",
+    image: "/images/alexandrite.png",
+  },
+  {
+    name: "Cat's Eye",
+    href: "/gems?category=Cat%27s+Eye",
+    image: "/images/catseye.png",
+  },
+  {
+    name: "Spinel",
+    href: "/gems?category=Spinel",
+    image: "/images/spinel.png",
+  },
+  {
+    name: "Special Offers",
+    href: "/gems?sale=true",
+    image: "/images/banner2.png",
+  },
+];
+
 export default function GemsList() {
-  const [location] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
+  const [location, setLocation] = useLocation();
+  const queryString = useSearch();
+  const searchParams = new URLSearchParams(queryString);
   const initialCategory = searchParams.get("category") || "";
   const initialSearch = searchParams.get("search") || "";
   const initialColor = searchParams.get("color") || "";
   const initialSaleOnly = searchParams.get("sale") === "true";
+  const initialViewAll = searchParams.get("view") === "all";
 
   const [category, setCategory] = useState(initialCategory);
   const [search, setSearch] = useState(initialSearch);
   const [selectedSapphireColor, setSelectedSapphireColor] = useState(initialColor);
   const [saleOnly, setSaleOnly] = useState(initialSaleOnly);
+  const [viewAllProducts, setViewAllProducts] = useState(initialViewAll);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [sortBy, setSortBy] = useState<string>("newest");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
@@ -81,12 +147,15 @@ export default function GemsList() {
   const { toast } = useToast();
 
   React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(queryString);
     setCategory(params.get("category") || "");
     setSearch(params.get("search") || "");
     setSelectedSapphireColor(params.get("color") || "");
     setSaleOnly(params.get("sale") === "true");
-  }, [location, window.location.search]);
+    setViewAllProducts(params.get("view") === "all");
+    setSelectedColors([]);
+    setSelectedShapes([]);
+  }, [location, queryString]);
 
   const { data, isLoading } = useListGems({
     category: category || undefined,
@@ -184,13 +253,22 @@ export default function GemsList() {
     setSearch("");
     setSelectedSapphireColor("");
     setSaleOnly(false);
+    setViewAllProducts(false);
     setSelectedColors([]);
     setSelectedShapes([]);
     setMinCarat("");
     setMaxCarat("");
     setMinPrice("");
     setMaxPrice("");
+    setLocation("/gems");
   };
+
+  const showCollectionsOverview =
+    !category &&
+    !search &&
+    !selectedSapphireColor &&
+    !saleOnly &&
+    !viewAllProducts;
 
   const toggleFacet = (list: string[], setList: React.Dispatch<React.SetStateAction<string[]>>, value: string) => {
     setList(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
@@ -345,13 +423,64 @@ export default function GemsList() {
   return (
     <div className="min-h-screen bg-background py-10">
       <div className="container mx-auto px-4">
-        <div className="mb-8">
-          <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-3">
-            {pageTitle}
-          </h1>
-          <p className="text-muted-foreground text-base md:text-lg">
-            Explore our curated selection of natural Sri Lankan gemstones.
-          </p>
+        {showCollectionsOverview ? (
+          <>
+            <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div>
+                <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-3">
+                  Gemstone Collections
+                </h1>
+                <p className="text-muted-foreground text-base md:text-lg">
+                  Select a gemstone collection below to explore our curated stones.
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                onClick={() => setLocation("/gems?view=all")}
+                className="shrink-0"
+              >
+                View All Individual Gemstones
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+              {COLLECTION_TILES.map((tile) => (
+                <Link key={tile.name} href={tile.href} className="group block">
+                  <div className="relative aspect-square rounded-md overflow-hidden border border-border bg-muted shadow-sm">
+                    <img
+                      src={tile.image}
+                      alt={tile.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-black/35 group-hover:bg-black/45 transition-colors flex items-center justify-center p-4">
+                      <h2 className="font-serif italic text-xl sm:text-2xl font-bold text-white text-center drop-shadow-md">
+                        {tile.name}
+                      </h2>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="text-xs text-primary hover:underline mb-2 inline-block"
+            >
+              ← Back to All Collections
+            </button>
+            <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-3">
+              {pageTitle}
+            </h1>
+            <p className="text-muted-foreground text-base md:text-lg">
+              Explore our curated selection of natural Sri Lankan gemstones.
+            </p>
+          </div>
         </div>
 
         {/* Sapphires by Color Strip */}
@@ -642,6 +771,8 @@ export default function GemsList() {
             )}
           </div>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

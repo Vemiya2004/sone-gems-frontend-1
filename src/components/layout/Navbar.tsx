@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import {
@@ -44,13 +44,14 @@ const SHOP_CATEGORIES: CategoryGroup[] = [
     description: "World-famous Ceylon natural sapphires renowned for royal cornflower blue, peacock teal, and celestial brilliance.",
     image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&q=80&w=400",
     subcategories: [
-      { name: "Blue Sapphires", href: "/gems?category=Sapphire&search=Blue" },
-      { name: "Teal Sapphires", href: "/gems?category=Sapphire&search=Teal" },
-      { name: "Yellow Sapphires", href: "/gems?category=Sapphire&search=Yellow" },
-      { name: "Pink Sapphires", href: "/gems?category=Sapphire&search=Pink" },
-      { name: "Padparadscha Sapphires", href: "/gems?category=Sapphire&search=Padparadscha", badge: "Rare" },
-      { name: "White Sapphires", href: "/gems?category=Sapphire&search=White" },
-      { name: "Star Sapphires", href: "/gems?category=Sapphire&search=Star" },
+      { name: "Blue Sapphires", href: "/gems?category=Sapphire&color=blue" },
+      { name: "Green Sapphires", href: "/gems?category=Sapphire&color=green" },
+      { name: "Teal Sapphires", href: "/gems?category=Sapphire&color=teal" },
+      { name: "Yellow Sapphires", href: "/gems?category=Sapphire&color=yellow" },
+      { name: "Pink Sapphires", href: "/gems?category=Sapphire&color=pink" },
+      { name: "Padparadscha Sapphires", href: "/gems?category=Sapphire&color=padparadscha", badge: "Rare" },
+      { name: "White Sapphires", href: "/gems?category=Sapphire&color=white" },
+      { name: "Star Sapphires", href: "/gems?category=Sapphire&color=star" },
       { name: "All Sapphires", href: "/gems?category=Sapphire" },
     ]
   },
@@ -115,6 +116,7 @@ export function Navbar() {
   const { itemCount } = useCart();
   const { language, setLanguage, currency, setCurrency, t } = useSettings();
   const [location, setLocation] = useLocation();
+  const search = useSearch();
   const adminHomePath = getFirstAllowedAdminPath(isAdmin, permissions);
 
   const [searchOpen, setSearchOpen] = useState(false);
@@ -152,10 +154,10 @@ export function Navbar() {
   };
 
   useEffect(() => {
-    // Close dropdown on route change
+    // Close dropdown on route or query-string change
     setShopOpen(false);
     setMobileMenuOpen(false);
-  }, [location]);
+  }, [location, search]);
 
   return (
     <>
@@ -365,7 +367,7 @@ export function Navbar() {
 
             {/* Shop (With Mega Menu Dropdown) */}
             <div
-              className="relative py-2"
+              className="py-2"
               onMouseEnter={handleMouseEnterShop}
               onMouseLeave={handleMouseLeaveShop}
               ref={shopMenuRef}
@@ -387,7 +389,7 @@ export function Navbar() {
               {/* Mega-menu panel */}
               {shopOpen && (
                 <div
-                  className="fixed left-0 right-0 top-[113px] mx-auto w-full max-w-5xl bg-white dark:bg-slate-900 border border-neutral-200 dark:border-slate-800 rounded-b-2xl shadow-2xl p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+                  className="absolute left-0 right-0 top-full mx-auto w-full max-w-5xl bg-white dark:bg-slate-900 border border-neutral-200 dark:border-slate-800 rounded-b-2xl shadow-2xl p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
                   onMouseEnter={handleMouseEnterShop}
                   onMouseLeave={handleMouseLeaveShop}
                 >
@@ -402,8 +404,10 @@ export function Navbar() {
                       {SHOP_CATEGORIES.map((cat) => {
                         const isCurrent = activeCategory.id === cat.id;
                         return (
-                          <div
+                          <Link
                             key={cat.id}
+                            href={cat.href}
+                            onClick={() => setShopOpen(false)}
                             onMouseEnter={() => setActiveCategory(cat)}
                             className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium cursor-pointer transition-all ${
                               isCurrent
@@ -413,7 +417,7 @@ export function Navbar() {
                           >
                             <span>{cat.name}</span>
                             <ChevronRight className={`h-4 w-4 ${isCurrent ? "text-primary-foreground" : "text-muted-foreground"}`} />
-                          </div>
+                          </Link>
                         );
                       })}
 
