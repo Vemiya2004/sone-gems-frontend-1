@@ -149,8 +149,8 @@
   --chart-4: 280 60% 50%;
   --chart-5: 340 50% 50%;
 
-  --app-font-sans: 'Lato', sans-serif;
-  --app-font-serif: 'Playfair Display', Georgia, serif;
+  --app-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --app-font-serif: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   --app-font-mono: 'Spline Sans Mono', monospace;
   
   --radius: 0; 
@@ -235,6 +235,11 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
+  }
+
+  h1, h2, h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 }
 

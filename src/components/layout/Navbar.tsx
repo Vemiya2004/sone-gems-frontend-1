@@ -108,6 +108,20 @@ const SHOP_CATEGORIES: CategoryGroup[] = [
       { name: "Garnet", href: "/gems?category=Garnet" },
       { name: "Browse All Collector Gems", href: "/gems" },
     ]
+  },
+  {
+    id: "birthstones",
+    name: "Birthstones",
+    href: "/birthstones",
+    description: "Discover traditional and modern birthstones by month, astrological significance, and timeless gifting.",
+    image: "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&q=80&w=400",
+    subcategories: [
+      { name: "Explore Birthstones Guide", href: "/birthstones" },
+      { name: "Sapphire (September)", href: "/gems?category=Sapphire" },
+      { name: "Ruby (July)", href: "/gems?category=Ruby" },
+      { name: "Emerald (May)", href: "/gems?category=Emerald" },
+      { name: "Alexandrite (June)", href: "/gems?category=Alexandrite" },
+    ]
   }
 ];
 
@@ -119,7 +133,6 @@ export function Navbar() {
   const search = useSearch();
   const adminHomePath = getFirstAllowedAdminPath(isAdmin, permissions);
 
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Mega-menu state
@@ -136,8 +149,7 @@ export function Navbar() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      setLocation(`/gems?search=${encodeURIComponent(searchQuery)}`);
-      setSearchOpen(false);
+      setLocation(`/gems?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery("");
     }
   };
@@ -241,14 +253,14 @@ export function Navbar() {
                     {t("Home")}
                   </Link>
 
-                  {/* Shop - Expandable Accordion */}
+                  {/* Gemstones - Expandable Accordion */}
                   <div className="border-y border-border py-2">
                     <button
                       type="button"
                       onClick={() => setMobileShopExpanded(!mobileShopExpanded)}
                       className="w-full flex items-center justify-between py-2 text-base font-medium text-foreground hover:text-primary transition-colors"
                     >
-                      <span>{t("Shop")}</span>
+                      <span>Gemstones</span>
                       <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${mobileShopExpanded ? "rotate-180" : ""}`} />
                     </button>
 
@@ -300,15 +312,6 @@ export function Navbar() {
                       </div>
                     )}
                   </div>
-
-                  {/* Birthstones */}
-                  <Link
-                    href="/birthstones"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`block py-2 text-base font-medium transition-colors ${location === "/birthstones" ? "text-primary font-semibold" : "text-foreground hover:text-primary"}`}
-                  >
-                    {t("Birthstones")}
-                  </Link>
 
                   {/* About Us */}
                   <Link
@@ -394,7 +397,7 @@ export function Navbar() {
                 }`}
                 aria-expanded={shopOpen}
               >
-                <span>{t("Shop")}</span>
+                <span>Gemstones</span>
                 <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${shopOpen ? "rotate-180" : ""}`} />
               </button>
 
@@ -514,18 +517,6 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Birthstones */}
-            <Link
-              href="/birthstones"
-              className={`text-sm tracking-wide font-medium transition-all relative py-2 ${
-                location === "/birthstones"
-                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary"
-                  : "text-foreground/80 hover:text-primary"
-              }`}
-            >
-              {t("Birthstones")}
-            </Link>
-
             {/* About Us */}
             <Link
               href="/about"
@@ -563,40 +554,8 @@ export function Navbar() {
             </Link>
           </nav>
 
-          {/* Right: Search, Account, Cart */}
+          {/* Right: Account, Cart, Admin */}
           <div className="flex items-center gap-1 md:gap-3">
-            {searchOpen ? (
-              <form onSubmit={handleSearch} className="flex items-center relative animate-in fade-in slide-in-from-right-4">
-                <input
-                  type="text"
-                  placeholder="Search sapphires, rubies..."
-                  className="h-9 w-48 md:w-64 rounded-full border border-input bg-background px-4 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary pr-9"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  autoFocus
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-0 h-9 w-9 text-muted-foreground hover:text-foreground"
-                  onClick={() => setSearchOpen(false)}
-                >
-                  <X className="h-4 w-4" />
-                </Button>
-              </form>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setSearchOpen(true)}
-                className="text-foreground hover:text-primary"
-              >
-                <Search className="h-5 w-5" />
-                <span className="sr-only">Search</span>
-              </Button>
-            )}
-
             <Button
               variant="ghost"
               size="icon"
@@ -636,6 +595,27 @@ export function Navbar() {
               </Button>
             )}
           </div>
+        </div>
+
+        {/* Centered Search Bar Row below Nav Links */}
+        <div className="border-t border-neutral-200/70 dark:border-slate-800/70 bg-white/80 dark:bg-slate-950/80 py-2.5 px-4">
+          <form onSubmit={handleSearch} className="max-w-xl mx-auto flex items-center">
+            <input
+              type="text"
+              placeholder="Search gemstones..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="flex-1 h-9 rounded-l-md border border-r-0 border-input bg-background px-3.5 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+            />
+            <Button
+              type="submit"
+              size="sm"
+              className="h-9 px-4 rounded-l-none rounded-r-md bg-primary text-primary-foreground hover:bg-primary/90"
+              aria-label="Search gemstones"
+            >
+              <Search className="h-4 w-4" />
+            </Button>
+          </form>
         </div>
       </header>
     </>
