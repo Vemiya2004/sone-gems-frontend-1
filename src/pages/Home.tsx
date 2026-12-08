@@ -100,7 +100,7 @@ export default function Home() {
     if (!offerBannerApi || isOfferBannerPaused || offerBanners.length <= 1) return;
     const timer = window.setInterval(() => {
       offerBannerApi.scrollNext();
-    }, 5000);
+    }, 4000);
     return () => window.clearInterval(timer);
   }, [offerBannerApi, isOfferBannerPaused, offerBanners.length]);
 
@@ -125,9 +125,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Clean Hero Banner Slider (No overlay text or buttons) */}
+      {/* Clean Hero Banner Slider (Compact height like reference, no overlay text) */}
       <section
-        className="relative w-full h-[52vh] sm:h-[65vh] md:h-[78vh] min-h-[320px] max-h-[760px] bg-primary overflow-hidden"
+        className="relative w-full h-[210px] sm:h-[290px] md:h-[360px] lg:h-[410px] bg-primary overflow-hidden"
         onMouseEnter={() => setIsHeroPaused(true)}
         onMouseLeave={() => setIsHeroPaused(false)}
       >
@@ -148,7 +148,7 @@ export default function Home() {
               return (
                 <CarouselItem
                   key={slide.id}
-                  className="pl-0 basis-full h-[52vh] sm:h-[65vh] md:h-[78vh] min-h-[320px] max-h-[760px] relative"
+                  className="pl-0 basis-full h-[210px] sm:h-[290px] md:h-[360px] lg:h-[410px] relative"
                 >
                   {slide.href ? (
                     <Link href={slide.href} className="block w-full h-full">
@@ -219,14 +219,14 @@ export default function Home() {
                 <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
                   <div>
                     <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground">
-                      Offer Banners
+                      Offers
                     </h2>
                   </div>
                 </div>
 
                 <Carousel
                   className="w-full"
-                  opts={{ loop: offerBanners.length > 1, align: "start" }}
+                  opts={{ loop: true, align: "start" }}
                   setApi={setOfferBannerApi}
                 >
                   <CarouselContent className="ml-0">

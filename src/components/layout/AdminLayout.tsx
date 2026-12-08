@@ -12,7 +12,8 @@ import {
   Settings,
   LogOut,
   CalendarDays,
-  BookOpen
+  BookOpen,
+  Snowflake
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ADMIN_NAV_CONFIG } from "@/lib/adminNav";
@@ -27,6 +28,7 @@ const ICONS: Record<string, any> = {
   "/admin/staff": Users,
   "/admin/menu": MenuSquare,
   "/admin/blogs": BookOpen,
+  "/admin/season": Snowflake,
   "/admin/settings": Settings,
 };
 

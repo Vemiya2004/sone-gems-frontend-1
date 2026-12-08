@@ -30,7 +30,13 @@ import { useToast } from "@/hooks/use-toast";
 
 const BASE_CATEGORIES = [
   "Sapphire", "Ruby", "Emerald", "Alexandrite", "Cat's Eye", "Spinel",
-  "Blue Sapphire", "Padparadscha", "Teal Sapphire", "Yellow Sapphire", "Other"
+  "Blue Sapphire", "Green Sapphire", "Yellow Sapphire", "Pink Sapphire",
+  "Padparadscha", "Teal Sapphire", "White Sapphire", "Star Sapphire", "Other"
+];
+
+const SAPPHIRE_COLORS = [
+  "Blue", "Royal Blue", "Green", "Forest Green", "Teal",
+  "Yellow", "Pink", "Padparadscha", "White", "Violet", "Orange", "Star"
 ];
 
 const getApiBase = () => {
@@ -578,7 +584,44 @@ export default function AdminMenu() {
               </div>
               <div className="space-y-2">
                 <Label>Color</Label>
-                <Input value={gemForm.colour} onChange={e => setGemForm(f => ({ ...f, colour: e.target.value }))} className="bg-slate-950 border-slate-800" />
+                <Input
+                  value={gemForm.colour}
+                  onChange={e => setGemForm(f => ({ ...f, colour: e.target.value }))}
+                  className="bg-slate-950 border-slate-800"
+                  placeholder="e.g. Royal Blue"
+                />
+                {(gemForm.category.toLowerCase().includes("sapphire") ||
+                  gemForm.category.toLowerCase().includes("padparadscha")) && (
+                  <div className="space-y-1.5 pt-1">
+                    <span className="text-[11px] text-amber-400/90 block">
+                      Sapphire Color (optional quick select):
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SAPPHIRE_COLORS.map((colorName) => {
+                        const selected = gemForm.colour.toLowerCase() === colorName.toLowerCase();
+                        return (
+                          <button
+                            key={colorName}
+                            type="button"
+                            onClick={() =>
+                              setGemForm(f => ({
+                                ...f,
+                                colour: selected ? "" : colorName,
+                              }))
+                            }
+                            className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${
+                              selected
+                                ? "bg-amber-600 border-amber-500 text-white"
+                                : "bg-slate-950 border-slate-700 text-slate-300 hover:border-amber-500/60"
+                            }`}
+                          >
+                            {colorName}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="space-y-2">
                 <Label>Clarity</Label>

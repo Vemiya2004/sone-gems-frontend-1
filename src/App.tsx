@@ -11,6 +11,7 @@ import { queryClient } from "@/lib/queryClient";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { ProtectedAdminRoute } from "@/components/auth/ProtectedAdminRoute";
+import { ChristmasEffects } from "@/components/shared/ChristmasEffects";
 
 import Home from "@/pages/Home";
 import GemsList from "@/pages/GemsList";
@@ -33,6 +34,7 @@ import AdminAnalytics from "@/pages/admin/AdminAnalytics";
 import AdminAppointments from "@/pages/admin/AdminAppointments";
 import AdminMenu from "@/pages/admin/AdminMenu";
 import AdminBlogs from "@/pages/admin/AdminBlogs";
+import AdminSeason from "@/pages/admin/AdminSeason";
 import AdminRevenue from "@/pages/admin/AdminRevenue";
 import AdminStaff from "@/pages/admin/AdminStaff";
 import AdminSettings from "@/pages/admin/AdminSettings";
@@ -42,6 +44,7 @@ import NotFound from "@/pages/not-found";
 function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-col min-h-[100dvh]">
+      <ChristmasEffects />
       <Navbar />
       <main className="flex-1">
         {children}
@@ -79,6 +82,9 @@ function Router() {
       </Route>
       <Route path="/admin/blogs">
         {() => <ProtectedAdminRoute permission="blogs"><AdminBlogs /></ProtectedAdminRoute>}
+      </Route>
+      <Route path="/admin/season">
+        {() => <ProtectedAdminRoute permission="season"><AdminSeason /></ProtectedAdminRoute>}
       </Route>
       <Route path="/admin/settings">
         {() => <ProtectedAdminRoute permission="settings"><AdminSettings /></ProtectedAdminRoute>}

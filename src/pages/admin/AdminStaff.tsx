@@ -21,6 +21,7 @@ const ALL_PERMISSIONS = [
   { id: "staff", label: "Staff" },
   { id: "menu", label: "Menu & Catalog" },
   { id: "blogs", label: "Blogs" },
+  { id: "season", label: "Season" },
   { id: "settings", label: "Settings" },
 ];
 
