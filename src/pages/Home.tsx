@@ -337,7 +337,7 @@ export default function Home() {
                 )}
 
                 {discountedGems.length > 0 && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                     {discountedGems.slice(0, 4).map((gem) => (
                       <GemCard key={gem.id} gem={gem} />
                     ))}
@@ -363,7 +363,7 @@ export default function Home() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {isFeaturedLoading ? (
               Array(4).fill(0).map((_, i) => (
                 <div key={i} className="space-y-4">

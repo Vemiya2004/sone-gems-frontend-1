@@ -176,9 +176,9 @@ export function ChristmasEffects() {
 
     const handleHeadingTap = (e: Event) => {
       const target = e.target as HTMLElement | null;
-      const heading = target?.closest("main h1, main h2") as HTMLElement | null;
-      if (heading) {
-        dropSnowFromHeading(heading);
+      const logoEl = target?.closest("#sone-gems-brand-logo") as HTMLElement | null;
+      if (logoEl) {
+        dropSnowFromHeading(logoEl);
       }
     };
 
@@ -242,53 +242,42 @@ export function ChristmasEffects() {
     }
 
     const computeCaps = () => {
-      const headings = Array.from(document.querySelectorAll("main h1, main h2")) as HTMLElement[];
+      const logoEl = document.getElementById("sone-gems-brand-logo") as HTMLElement | null;
+      if (!logoEl) {
+        setHeadingCaps([]);
+        return;
+      }
+
+      const rect = logoEl.getBoundingClientRect();
+      if (rect.width < 20 || rect.height < 10 || rect.bottom < 0 || rect.top > window.innerHeight) {
+        setHeadingCaps([]);
+        return;
+      }
+
       const now = Date.now();
-      const nextCaps: HeadingCap[] = [];
-
-      headings.forEach((el, idx) => {
-        const rect = el.getBoundingClientRect();
-        if (
-          rect.width < 40 ||
-          rect.height < 20 ||
-          rect.bottom < 70 ||
-          rect.top > window.innerHeight
-        ) {
-          return;
+      const clearedAt = clearedAtRef.current.get(logoEl) || 0;
+      let fill = 1;
+      if (clearedAt > 0) {
+        const elapsed = now - clearedAt;
+        if (elapsed < 2200) {
+          fill = 0;
+        } else if (elapsed < 8500) {
+          fill = (elapsed - 2200) / 6300;
+        } else {
+          fill = 1;
         }
+      }
 
-        const clearedAt = clearedAtRef.current.get(el) || 0;
-        let fill = 1;
-        if (clearedAt > 0) {
-          const elapsed = now - clearedAt;
-          if (elapsed < 2200) {
-            fill = 0;
-          } else if (elapsed < 8500) {
-            fill = (elapsed - 2200) / 6300;
-          } else {
-            fill = 1;
-          }
-        }
-
-        // Compute centered or left-aligned width matching text content nicely
-        const capWidth = Math.min(rect.width, 320);
-        const textAlign = window.getComputedStyle(el).textAlign;
-        const left =
-          textAlign === "center"
-            ? rect.left + (rect.width - capWidth) / 2
-            : rect.left;
-
-        nextCaps.push({
-          id: `${idx}-${Math.round(rect.left)}`,
-          left,
+      setHeadingCaps([
+        {
+          id: "sone-gems-logo-cap",
+          left: rect.left,
           top: rect.top - 7,
-          width: capWidth,
+          width: rect.width,
           fill,
-          el,
-        });
-      });
-
-      setHeadingCaps(nextCaps);
+          el: logoEl,
+        },
+      ]);
     };
 
     computeCaps();
@@ -341,8 +330,8 @@ export function ChristmasEffects() {
 
   return (
     <>
-      {/* Accumulated Snow Caps sitting on top of large headings */}
-      <div className="fixed inset-0 z-[45] pointer-events-none overflow-hidden" aria-hidden="true">
+      {/* Accumulated Snow Cap sitting on top of the Sone Gems logo */}
+      <div className="fixed inset-0 z-[55] pointer-events-none overflow-hidden" aria-hidden="true">
         {headingCaps.map((cap) => (
           <div
             key={cap.id}

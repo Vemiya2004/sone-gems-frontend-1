@@ -161,13 +161,22 @@ export function Navbar() {
 
   return (
     <>
-      {/* 1. Announcement Bar - Styled cleanly like reference Image 1 */}
+      {/* 1. Announcement Bar - Auto-scrolling marquee */}
       <div className="bg-[#111111] text-white text-xs md:text-sm font-medium tracking-wide border-b border-white/10">
-        <div className="container mx-auto px-4 py-2 flex items-center justify-between">
-          <div className="hidden md:block w-32"></div>
+        <div className="container mx-auto px-4 py-2 flex items-center justify-between gap-3">
+          <div className="hidden md:block w-24 shrink-0"></div>
           
-          <div className="flex-1 text-center font-normal tracking-wider text-neutral-200">
-            {t("Free Shipping On All Orders")}
+          <div className="flex-1 overflow-hidden relative">
+            <div className="flex w-max animate-marquee whitespace-nowrap font-normal tracking-wider text-neutral-200">
+              <span className="mx-8">{t("Free Shipping On All Orders")}</span>
+              <span className="text-secondary">•</span>
+              <span className="mx-8">Island-wide delivery</span>
+              <span className="text-secondary">•</span>
+              <span className="mx-8">{t("Free Shipping On All Orders")}</span>
+              <span className="text-secondary">•</span>
+              <span className="mx-8">Island-wide delivery</span>
+              <span className="text-secondary">•</span>
+            </div>
           </div>
 
           <div className="flex items-center gap-3 text-xs">
@@ -345,7 +354,10 @@ export function Navbar() {
 
             {/* Brand Logo */}
             <Link href="/" className="flex items-center gap-2 group">
-              <span className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-primary transition-opacity group-hover:opacity-90">
+              <span
+                id="sone-gems-brand-logo"
+                className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-primary transition-opacity group-hover:opacity-90"
+              >
                 Sone Gems
               </span>
             </Link>
