@@ -28,16 +28,56 @@ import { formatCurrency } from "@/lib/formatters";
 import { Plus, Edit, Trash2, Image as ImageIcon, Loader2, Tag, X, Upload, ToggleLeft, ToggleRight, Calendar } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-const BASE_CATEGORIES = [
-  "Sapphire", "Ruby", "Emerald", "Alexandrite", "Cat's Eye", "Spinel",
-  "Blue Sapphire", "Green Sapphire", "Yellow Sapphire", "Pink Sapphire",
-  "Padparadscha", "Teal Sapphire", "White Sapphire", "Star Sapphire", "Other"
+const MAIN_CATEGORIES = [
+  "Sapphire",
+  "Ruby",
+  "Emerald",
+  "Alexandrite",
+  "Cat's Eye",
+  "Spinel",
+  "Tourmaline",
+  "Moonstone",
+  "Garnet",
+  "Other",
 ];
 
-const SAPPHIRE_COLORS = [
-  "Blue", "Royal Blue", "Green", "Forest Green", "Teal",
-  "Yellow", "Pink", "Padparadscha", "White", "Violet", "Orange", "Star"
-];
+const SUB_CATEGORIES_BY_MAIN: Record<string, string[]> = {
+  Sapphire: [
+    "Blue Sapphire",
+    "Green Sapphire",
+    "Yellow Sapphire",
+    "Pink Sapphire",
+    "Teal Sapphire",
+    "Padparadscha Sapphire",
+    "White Sapphire",
+    "Star Sapphire",
+  ],
+  Ruby: [
+    "Pigeon Blood Ruby",
+    "Star Ruby",
+    "Unheated Natural Ruby",
+    "Burmese Ruby",
+    "Ceylon Ruby",
+  ],
+  Emerald: ["Colombian Emerald", "Zambian Emerald", "Emerald Cut"],
+  Spinel: ["Hot Pink Spinel", "Red Spinel", "Cobalt Blue Spinel"],
+  Alexandrite: ["Color-Change Alexandrite", "Cat's Eye Alexandrite"],
+  "Cat's Eye": ["Honey Cat's Eye", "Green Cat's Eye"],
+};
+
+function inferMainCategory(cat: string): string {
+  const lower = (cat || "").toLowerCase();
+  if (lower.includes("sapphire") || lower.includes("padparadscha")) return "Sapphire";
+  if (lower.includes("ruby")) return "Ruby";
+  if (lower.includes("emerald")) return "Emerald";
+  if (lower.includes("alexandrite")) return "Alexandrite";
+  if (lower.includes("cat")) return "Cat's Eye";
+  if (lower.includes("spinel")) return "Spinel";
+  if (lower.includes("tourmaline")) return "Tourmaline";
+  if (lower.includes("moonstone")) return "Moonstone";
+  if (lower.includes("garnet")) return "Garnet";
+  return MAIN_CATEGORIES.includes(cat) ? cat : "Other";
+}
 
 const getApiBase = () => {
   const domain = (import.meta as any).env?.VITE_API_URL || "https://sone-gems-backend.onrender.com";
@@ -99,7 +139,8 @@ export default function AdminMenu() {
   const gemImageInputRef = useRef<HTMLInputElement>(null);
 
   const gemCategoriesFromDb = (gemsData?.gems || []).map((g) => g.category).filter(Boolean);
-  const allCategories = Array.from(new Set([...BASE_CATEGORIES, ...gemCategoriesFromDb, ...customCategories]));
+  const allCategories = Array.from(new Set([...MAIN_CATEGORIES, ...gemCategoriesFromDb, ...customCategories]));
+  const [selectedMainCategory, setSelectedMainCategory] = useState("");
 
   const initialGemForm = {
     name: "", description: "", price: 0, category: "", stock: 1,
@@ -145,6 +186,7 @@ export default function AdminMenu() {
 
   const openEditGem = (gem: any) => {
     setEditingGemId(gem.id);
+    setSelectedMainCategory(inferMainCategory(gem.category || ""));
     setGemForm({
       name: gem.name, description: gem.description || "", price: gem.price,
       category: gem.category, stock: gem.stock, images: gem.images || [],
@@ -406,7 +448,7 @@ export default function AdminMenu() {
             <CardContent className="p-0">
               <div className="p-4 border-b border-slate-800 flex justify-between items-center bg-slate-950/50">
                 <span className="text-slate-400 text-sm">{gems.length} gems total</span>
-                <Button className="bg-amber-600 hover:bg-amber-700 text-white" onClick={() => { setEditingGemId(null); setGemForm(initialGemForm); setIsGemModalOpen(true); }}>
+                <Button className="bg-amber-600 hover:bg-amber-700 text-white" onClick={() => { setEditingGemId(null); setSelectedMainCategory(""); setGemForm(initialGemForm); setIsGemModalOpen(true); }}>
                   <Plus className="h-4 w-4 mr-2" /> Add Gem
                 </Button>
               </div>
@@ -544,20 +586,26 @@ export default function AdminMenu() {
                 <Input required value={gemForm.name} onChange={e => setGemForm(f => ({ ...f, name: e.target.value }))} className="bg-slate-950 border-slate-800" />
               </div>
               <div className="space-y-2">
-                <Label>Category *</Label>
-                <Select value={gemForm.category} onValueChange={v => setGemForm(f => ({ ...f, category: v }))}>
+                <Label>Main Category *</Label>
+                <Select
+                  value={selectedMainCategory}
+                  onValueChange={(v) => {
+                    setSelectedMainCategory(v);
+                    setGemForm((f) => ({ ...f, category: v }));
+                  }}
+                >
                   <SelectTrigger className="bg-slate-950 border-slate-800">
-                    <SelectValue placeholder="Select category..." />
+                    <SelectValue placeholder="Select main category..." />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-900 border-slate-800 text-slate-200 max-h-60">
-                    {allCategories.map(cat => (
+                    {Array.from(new Set([...MAIN_CATEGORIES, ...customCategories])).map((cat) => (
                       <SelectItem key={cat} value={cat}>{cat}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 <div className="flex gap-2 mt-2">
                   <Input
-                    placeholder="+ New category..."
+                    placeholder="+ New main category..."
                     value={newCategory}
                     onChange={e => setNewCategory(e.target.value)}
                     onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); handleAddCategory(); } }}
@@ -565,6 +613,41 @@ export default function AdminMenu() {
                   />
                   <Button type="button" size="sm" variant="outline" className="border-slate-700 h-8" onClick={handleAddCategory}>Add</Button>
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Categories (Sub-Category)</Label>
+                <Select
+                  value={
+                    selectedMainCategory &&
+                    (SUB_CATEGORIES_BY_MAIN[selectedMainCategory] || []).includes(gemForm.category)
+                      ? gemForm.category
+                      : "_none"
+                  }
+                  onValueChange={(v) =>
+                    setGemForm((f) => ({
+                      ...f,
+                      category: v === "_none" ? selectedMainCategory : v,
+                    }))
+                  }
+                  disabled={!selectedMainCategory || !(SUB_CATEGORIES_BY_MAIN[selectedMainCategory]?.length)}
+                >
+                  <SelectTrigger className="bg-slate-950 border-slate-800">
+                    <SelectValue
+                      placeholder={
+                        selectedMainCategory && SUB_CATEGORIES_BY_MAIN[selectedMainCategory]?.length
+                          ? `Select ${selectedMainCategory} category...`
+                          : "No sub-categories"
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-slate-800 text-slate-200 max-h-60">
+                    <SelectItem value="_none">General ({selectedMainCategory || "None"})</SelectItem>
+                    {(SUB_CATEGORIES_BY_MAIN[selectedMainCategory] || []).map((sub) => (
+                      <SelectItem key={sub} value={sub}>{sub}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
               <div className="space-y-2">
                 <Label>Country of Origin</Label>
@@ -590,38 +673,6 @@ export default function AdminMenu() {
                   className="bg-slate-950 border-slate-800"
                   placeholder="e.g. Royal Blue"
                 />
-                {(gemForm.category.toLowerCase().includes("sapphire") ||
-                  gemForm.category.toLowerCase().includes("padparadscha")) && (
-                  <div className="space-y-1.5 pt-1">
-                    <span className="text-[11px] text-amber-400/90 block">
-                      Sapphire Color (optional quick select):
-                    </span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {SAPPHIRE_COLORS.map((colorName) => {
-                        const selected = gemForm.colour.toLowerCase() === colorName.toLowerCase();
-                        return (
-                          <button
-                            key={colorName}
-                            type="button"
-                            onClick={() =>
-                              setGemForm(f => ({
-                                ...f,
-                                colour: selected ? "" : colorName,
-                              }))
-                            }
-                            className={`text-[11px] px-2 py-0.5 rounded-full border transition-colors ${
-                              selected
-                                ? "bg-amber-600 border-amber-500 text-white"
-                                : "bg-slate-950 border-slate-700 text-slate-300 hover:border-amber-500/60"
-                            }`}
-                          >
-                            {colorName}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
               </div>
               <div className="space-y-2">
                 <Label>Clarity</Label>

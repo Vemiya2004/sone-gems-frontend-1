@@ -21,15 +21,17 @@ import {
   X,
 } from "lucide-react";
 
-const SAPPHIRE_COLOR_CARDS = [
-  { label: "Blue Sapphire", colorKey: "blue", swatch: "#1d4ed8" },
-  { label: "Green Sapphire", colorKey: "green", swatch: "#15803d" },
-  { label: "Yellow Sapphire", colorKey: "yellow", swatch: "#eab308" },
-  { label: "Pink Sapphire", colorKey: "pink", swatch: "#ec4899" },
-  { label: "Teal Sapphire", colorKey: "teal", swatch: "#0f766e" },
+const COLOR_FILTERS = [
+  { label: "Blue", colorKey: "blue", swatch: "#1d4ed8" },
+  { label: "Green", colorKey: "green", swatch: "#15803d" },
+  { label: "Yellow", colorKey: "yellow", swatch: "#eab308" },
+  { label: "Pink", colorKey: "pink", swatch: "#ec4899" },
+  { label: "Teal", colorKey: "teal", swatch: "#0f766e" },
+  { label: "Red", colorKey: "red", swatch: "#dc2626" },
   { label: "Padparadscha", colorKey: "padparadscha", swatch: "#fb7185" },
-  { label: "White Sapphire", colorKey: "white", swatch: "#e2e8f0" },
-  { label: "Star Sapphire", colorKey: "star", swatch: "#3b82f6" },
+  { label: "White", colorKey: "white", swatch: "#e2e8f0" },
+  { label: "Violet", colorKey: "violet", swatch: "#7c3aed" },
+  { label: "Orange", colorKey: "orange", swatch: "#ea580c" },
 ];
 
 function getSwatchColor(name: string): string {
@@ -238,13 +240,11 @@ export default function GemsList() {
     maxPrice,
   ]);
 
-  const handleSelectSapphireColor = (colorKey: string) => {
+  const handleSelectColorFilter = (colorKey: string) => {
     if (selectedSapphireColor.toLowerCase() === colorKey.toLowerCase()) {
       setSelectedSapphireColor("");
     } else {
-      setCategory("Sapphire");
       setSelectedSapphireColor(colorKey);
-      setViewMode("list");
     }
   };
 
@@ -289,11 +289,8 @@ export default function GemsList() {
     });
   };
 
-  const showSapphireColorSection =
-    !category || category.toLowerCase().includes("sapphire") || category.toLowerCase().includes("padparadscha");
-
   const pageTitle = selectedSapphireColor
-    ? `${selectedSapphireColor.charAt(0).toUpperCase() + selectedSapphireColor.slice(1)} Sapphire Collection`
+    ? `${selectedSapphireColor.charAt(0).toUpperCase() + selectedSapphireColor.slice(1)} ${category || "Gemstones"}`
     : category
     ? `${category} Collection`
     : "All Gemstones";
@@ -483,49 +480,47 @@ export default function GemsList() {
           </div>
         </div>
 
-        {/* Sapphires by Color Strip */}
-        {showSapphireColorSection && (
-          <div className="mb-8 p-4 sm:p-5 rounded-xl bg-muted/30 border border-border">
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-serif text-lg font-semibold text-foreground">
-                Sapphires by Color
-              </h2>
-              {selectedSapphireColor && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedSapphireColor("")}
-                  className="text-xs text-primary hover:underline flex items-center gap-1"
-                >
-                  <X className="h-3.5 w-3.5" /> Show All Sapphires
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-              {SAPPHIRE_COLOR_CARDS.map((item) => {
-                const isSelected =
-                  selectedSapphireColor.toLowerCase() === item.colorKey.toLowerCase();
-                return (
-                  <button
-                    key={item.colorKey}
-                    type="button"
-                    onClick={() => handleSelectSapphireColor(item.colorKey)}
-                    className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg border text-left transition-all ${
-                      isSelected
-                        ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                        : "bg-card hover:bg-muted border-border text-foreground"
-                    }`}
-                  >
-                    <span
-                      className="w-4 h-4 rounded-full shrink-0 border border-black/15 shadow-inner"
-                      style={{ backgroundColor: item.swatch }}
-                    />
-                    <span className="text-xs font-medium leading-tight">{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+        {/* Universal Color Filter Strip */}
+        <div className="mb-8 p-4 sm:p-5 rounded-xl bg-muted/30 border border-border">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-serif text-lg font-semibold text-foreground">
+              Color
+            </h2>
+            {selectedSapphireColor && (
+              <button
+                type="button"
+                onClick={() => setSelectedSapphireColor("")}
+                className="text-xs text-primary hover:underline flex items-center gap-1"
+              >
+                <X className="h-3.5 w-3.5" /> Clear Color
+              </button>
+            )}
           </div>
-        )}
+          <div className="flex flex-wrap gap-2.5">
+            {COLOR_FILTERS.map((item) => {
+              const isSelected =
+                selectedSapphireColor.toLowerCase() === item.colorKey.toLowerCase();
+              return (
+                <button
+                  key={item.colorKey}
+                  type="button"
+                  onClick={() => handleSelectColorFilter(item.colorKey)}
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-lg border text-left transition-all ${
+                    isSelected
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-card hover:bg-muted border-border text-foreground"
+                  }`}
+                >
+                  <span
+                    className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15 shadow-inner"
+                    style={{ backgroundColor: item.swatch }}
+                  />
+                  <span className="text-xs font-medium leading-tight">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* Search & Top Filters */}
         <div className="flex flex-col md:flex-row gap-3 mb-6">
