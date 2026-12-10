@@ -39,56 +39,71 @@ function SantaSleighSvg({ direction }: { direction: "ltr" | "rtl" }) {
       className="flex items-center gap-1 drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)]"
     >
       <svg
-        width="170"
-        height="48"
-        viewBox="0 0 220 62"
+        width="210"
+        height="56"
+        viewBox="0 0 240 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-36 sm:w-44 h-auto"
+        className="w-44 sm:w-52 h-auto"
       >
+        {/* Snow spray kicking up behind the sleigh */}
+        <g className="sleigh-snow-spray">
+          <path d="M10 49 Q18 43 26 49 Q20 52 10 49 Z" fill="#ffffff" opacity="0.9" />
+          <circle cx="8" cy="44" r="2" fill="#ffffff" opacity="0.85" />
+          <circle cx="15" cy="40" r="1.6" fill="#e0f2fe" opacity="0.9" />
+          <circle cx="22" cy="44" r="1.4" fill="#ffffff" opacity="0.8" />
+        </g>
+
+        {/* Sleigh runners & body */}
         <path
-          d="M5 45 Q 35 50 75 44"
-          stroke="#fbbf24"
-          strokeWidth="2"
-          strokeDasharray="4 4"
-          opacity="0.75"
-        />
-        <path
-          d="M25 48 C18 48 16 40 22 38 L24 42 C24 44 26 45 30 45 L72 45 C77 45 80 42 82 38 L85 40 C82 46 77 48 70 48 Z"
+          d="M25 50 C18 50 16 42 22 40 L24 44 C24 46 26 47 30 47 L74 47 C79 47 82 44 84 40 L87 42 C84 48 79 50 72 50 Z"
           fill="#f59e0b"
         />
+        {/* Gift sack behind Santa */}
+        <ellipse cx="33" cy="30" rx="8" ry="9" fill="#a16207" />
         <path
-          d="M28 43 L24 26 L44 26 C48 26 52 32 58 32 L76 32 L72 43 Z"
+          d="M27 45 L23 28 L44 28 C48 28 52 34 58 34 L77 34 L73 45 Z"
           fill="#b91c1c"
           stroke="#fbbf24"
           strokeWidth="1.5"
         />
-        <circle cx="42" cy="21" r="6" fill="#fecaca" />
-        <path d="M36 18 C38 11 46 11 48 18 Z" fill="#dc2626" />
-        <circle cx="48" cy="14" r="2.2" fill="#ffffff" />
-        <path d="M37 22 Q42 29 47 22 Z" fill="#ffffff" />
-        <rect x="35" y="24" width="14" height="8" rx="3" fill="#dc2626" />
-        <line x1="74" y1="33" x2="112" y2="28" stroke="#fcd34d" strokeWidth="1.3" />
-        <line x1="112" y1="28" x2="155" y2="27" stroke="#fcd34d" strokeWidth="1.3" />
-        <g transform="translate(96, 16)" className="reindeer-gallop">
-          <ellipse cx="18" cy="18" rx="11" ry="6" fill="#92400e" />
-          <path d="M24 15 L29 7 L34 9 L28 18 Z" fill="#92400e" />
-          <circle cx="34" cy="9" r="1.8" fill="#ef4444" />
-          <path d="M28 7 L26 2 M28 7 L31 2" stroke="#fcd34d" strokeWidth="1.3" />
-          <path d="M11 22 L7 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
-          <path d="M16 22 L15 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
-          <path d="M22 22 L25 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
-          <path d="M26 22 L30 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
+        {/* Santa */}
+        <circle cx="44" cy="22" r="6" fill="#fecaca" />
+        <path d="M38 19 C40 12 48 12 50 19 Z" fill="#dc2626" />
+        <circle cx="50" cy="15" r="2.2" fill="#ffffff" />
+        <path d="M39 23 Q44 30 49 23 Z" fill="#ffffff" />
+        <rect x="37" y="25" width="14" height="8" rx="3" fill="#dc2626" />
+
+        {/* Reins */}
+        <line x1="75" y1="35" x2="118" y2="30" stroke="#fcd34d" strokeWidth="1.4" />
+        <line x1="118" y1="30" x2="165" y2="28" stroke="#fcd34d" strokeWidth="1.4" />
+
+        {/* Reindeer 1 (Back) - outer g holds translate, inner g animates gallop */}
+        <g transform="translate(108, 18)">
+          <g className="reindeer-gallop">
+            <ellipse cx="18" cy="18" rx="11" ry="6" fill="#92400e" />
+            <path d="M24 15 L29 7 L34 9 L28 18 Z" fill="#92400e" />
+            <circle cx="34" cy="9" r="1.8" fill="#ef4444" />
+            <path d="M28 7 L26 2 M28 7 L31 2" stroke="#fcd34d" strokeWidth="1.3" />
+            <path d="M11 22 L7 31" stroke="#78350f" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-back" />
+            <path d="M16 22 L15 31" stroke="#78350f" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-back" />
+            <path d="M22 22 L25 31" stroke="#78350f" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-front" />
+            <path d="M26 22 L30 31" stroke="#78350f" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-front" />
+          </g>
         </g>
-        <g transform="translate(142, 12)" className="reindeer-gallop" style={{ animationDelay: "0.14s" }}>
-          <ellipse cx="18" cy="18" rx="11.5" ry="6" fill="#78350f" />
-          <path d="M24 15 L30 7 L35 9 L28 18 Z" fill="#78350f" />
-          <circle cx="35.5" cy="9" r="2.2" fill="#ef4444" />
-          <path d="M29 7 L27 1 M29 7 L32 1" stroke="#fde68a" strokeWidth="1.4" />
-          <path d="M11 22 L6 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
-          <path d="M16 22 L14 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
-          <path d="M22 22 L26 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
-          <path d="M26 22 L31 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
+
+        {/* Reindeer 2 (Lead) */}
+        <g transform="translate(156, 14)">
+          <g className="reindeer-gallop" style={{ animationDelay: "0.14s" }}>
+            <ellipse cx="18" cy="18" rx="11.5" ry="6" fill="#78350f" />
+            <path d="M24 15 L30 7 L35 9 L28 18 Z" fill="#78350f" />
+            <circle cx="35.5" cy="9" r="2.2" fill="#ef4444" />
+            <path d="M29 7 L27 1 M29 7 L32 1" stroke="#fde68a" strokeWidth="1.4" />
+            <path d="M11 22 L6 31" stroke="#451a03" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-back" />
+            <path d="M16 22 L14 31" stroke="#451a03" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-back" />
+            <path d="M22 22 L26 31" stroke="#451a03" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-front" />
+            <path d="M26 22 L31 31" stroke="#451a03" strokeWidth="2.2" strokeLinecap="round" className="reindeer-leg-front" />
+          </g>
         </g>
       </svg>
     </div>

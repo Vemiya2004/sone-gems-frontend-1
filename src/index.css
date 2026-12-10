@@ -435,6 +435,21 @@
   animation: reindeerLegBack 0.42s ease-in-out infinite;
 }
 
+@keyframes snowSpray {
+  0% {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(-22px, -8px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+.sleigh-snow-spray {
+  animation: snowSpray 0.65s ease-out infinite;
+}
+
 /* Light green box & snow cap accent ONLY on Sone Gems navbar logo when Christmas Mode is active */
 body.christmas-mode #sone-gems-brand-logo {
   background-color: #dcfce7;
