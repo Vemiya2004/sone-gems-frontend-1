@@ -70,19 +70,25 @@ function SantaSleighSvg({ direction }: { direction: "ltr" | "rtl" }) {
         <rect x="35" y="24" width="14" height="8" rx="3" fill="#dc2626" />
         <line x1="74" y1="33" x2="112" y2="28" stroke="#fcd34d" strokeWidth="1.3" />
         <line x1="112" y1="28" x2="155" y2="27" stroke="#fcd34d" strokeWidth="1.3" />
-        <g transform="translate(96, 16)">
+        <g transform="translate(96, 16)" className="reindeer-gallop">
           <ellipse cx="18" cy="18" rx="11" ry="6" fill="#92400e" />
           <path d="M24 15 L29 7 L34 9 L28 18 Z" fill="#92400e" />
           <circle cx="34" cy="9" r="1.8" fill="#ef4444" />
           <path d="M28 7 L26 2 M28 7 L31 2" stroke="#fcd34d" strokeWidth="1.3" />
-          <path d="M11 22 L7 31 M16 22 L15 31 M22 22 L25 31 M26 22 L30 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" />
+          <path d="M11 22 L7 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
+          <path d="M16 22 L15 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
+          <path d="M22 22 L25 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
+          <path d="M26 22 L30 31" stroke="#78350f" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
         </g>
-        <g transform="translate(142, 12)">
+        <g transform="translate(142, 12)" className="reindeer-gallop" style={{ animationDelay: "0.14s" }}>
           <ellipse cx="18" cy="18" rx="11.5" ry="6" fill="#78350f" />
           <path d="M24 15 L30 7 L35 9 L28 18 Z" fill="#78350f" />
           <circle cx="35.5" cy="9" r="2.2" fill="#ef4444" />
           <path d="M29 7 L27 1 M29 7 L32 1" stroke="#fde68a" strokeWidth="1.4" />
-          <path d="M11 22 L6 31 M16 22 L14 31 M22 22 L26 31 M26 22 L31 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" />
+          <path d="M11 22 L6 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
+          <path d="M16 22 L14 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-back" />
+          <path d="M22 22 L26 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
+          <path d="M26 22 L31 31" stroke="#451a03" strokeWidth="2" strokeLinecap="round" className="reindeer-leg-front" />
         </g>
       </svg>
     </div>

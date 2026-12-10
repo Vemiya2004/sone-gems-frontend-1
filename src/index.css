@@ -390,6 +390,51 @@
   animation-play-state: paused;
 }
 
+@keyframes reindeerLegFront {
+  0%, 100% {
+    transform: rotate(-24deg);
+  }
+  50% {
+    transform: rotate(28deg);
+  }
+}
+
+@keyframes reindeerLegBack {
+  0%, 100% {
+    transform: rotate(26deg);
+  }
+  50% {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes reindeerGallop {
+  0%, 100% {
+    transform: translateY(0px) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(3deg);
+  }
+}
+
+.reindeer-gallop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: reindeerGallop 0.42s ease-in-out infinite;
+}
+
+.reindeer-leg-front {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: reindeerLegFront 0.42s ease-in-out infinite;
+}
+
+.reindeer-leg-back {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: reindeerLegBack 0.42s ease-in-out infinite;
+}
+
 /* Light green box & snow cap accent ONLY on Sone Gems navbar logo when Christmas Mode is active */
 body.christmas-mode #sone-gems-brand-logo {
   background-color: #dcfce7;

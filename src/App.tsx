@@ -26,6 +26,13 @@ import About from "@/pages/About";
 import Birthstones from "@/pages/Birthstones";
 import Blog from "@/pages/Blog";
 import Contact from "@/pages/Contact";
+import {
+  ShippingPage,
+  CertificationPage,
+  JewelryCarePage,
+  PrivacyPolicyPage,
+  TermsOfServicePage,
+} from "@/pages/SupportPages";
 
 import AdminLogin from "@/pages/admin/AdminLogin";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
@@ -133,6 +140,21 @@ function Router() {
       </Route>
       <Route path="/contact">
         <StoreLayout><Contact /></StoreLayout>
+      </Route>
+      <Route path="/shipping">
+        <StoreLayout><ShippingPage /></StoreLayout>
+      </Route>
+      <Route path="/certification">
+        <StoreLayout><CertificationPage /></StoreLayout>
+      </Route>
+      <Route path="/care">
+        <StoreLayout><JewelryCarePage /></StoreLayout>
+      </Route>
+      <Route path="/privacy">
+        <StoreLayout><PrivacyPolicyPage /></StoreLayout>
+      </Route>
+      <Route path="/terms">
+        <StoreLayout><TermsOfServicePage /></StoreLayout>
       </Route>
 
       <Route>

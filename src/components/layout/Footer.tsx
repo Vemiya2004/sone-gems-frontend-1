@@ -56,11 +56,11 @@ export function Footer() {
             <ul className="space-y-4">
               <li className="flex gap-3 text-primary-foreground/70">
                 <MapPin size={20} className="shrink-0 text-secondary" />
-                <span>45 Gem Merchants St,<br />Colombo 03, Sri Lanka</span>
+                <span>Colombo 03, Sri Lanka</span>
               </li>
               <li className="flex gap-3 text-primary-foreground/70">
                 <Phone size={20} className="shrink-0 text-secondary" />
-                <span>+94 11 234 5678</span>
+                <span>+94 77 490 2168</span>
               </li>
               <li className="flex gap-3 text-primary-foreground/70">
                 <Mail size={20} className="shrink-0 text-secondary" />
