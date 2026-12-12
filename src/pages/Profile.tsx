@@ -35,7 +35,11 @@ export default function Profile() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    updateUserMutation.mutate({ data: formData }, {
+    if (!user?.id) {
+      toast({ title: "Please sign in again", description: "Your profile could not be loaded.", variant: "destructive" });
+      return;
+    }
+    updateUserMutation.mutate({ id: user.id, data: formData }, {
       onSuccess: (updatedUser) => {
         // Need to preserve token, update user
         const token = localStorage.getItem("wg_token");
