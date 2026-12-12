@@ -1,3 +1,4 @@
+import { FactorSettings } from "@/components/auth/FactorPrompt";
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -148,6 +149,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <div className="p-4 md:p-8 pb-24 md:pb-8 overflow-x-auto flex-1">
+          {!isAdmin && !permissions.includes("settings") && location === visibleNavItems[0]?.path && <FactorSettings />}
           {children}
         </div>
       </main>

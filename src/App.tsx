@@ -1,3 +1,4 @@
+import { FactorPrompt } from "@/components/auth/FactorPrompt";
 import React from "react";
 import { Switch, Route } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -178,6 +179,7 @@ function App() {
               <TooltipProvider>
                 <Router />
                 <Toaster />
+                <FactorPrompt />
               </TooltipProvider>
             </CartProvider>
           </AuthProvider>

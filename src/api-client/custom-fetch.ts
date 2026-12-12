@@ -1,3 +1,4 @@
+import { requestFactor } from "../lib/factorPrompt";
 export type CustomFetchOptions = RequestInit & {
   responseType?: "json" | "text" | "blob" | "auto";
 };
@@ -362,6 +363,10 @@ export async function customFetch<T = unknown>(
 
   const response = await fetch(input, { ...init, method, headers });
 
+  if (response.status === 428 && method === "POST" &&
+      /\/api\/auth\/(admin-login|login|google)$/.test(requestInfo.url)) {
+    return await requestFactor(await response.json()) as T;
+  }
   if (!response.ok) {
     if (response.status === 401 && (method === "GET" || /\/api\/auth\/session$/.test(requestInfo.url))) {
       const token = localStorage.getItem("wg_token");

@@ -1,3 +1,4 @@
+import { FactorSettings } from "@/components/auth/FactorPrompt";
 import React, { useState } from "react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -37,6 +38,7 @@ export default function AdminSettings() {
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
+        <FactorSettings />
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle className="text-slate-100">Appearance</CardTitle>

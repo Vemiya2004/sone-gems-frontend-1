@@ -77,6 +77,7 @@
   "dependencies": {
     "@react-oauth/google": "^0.13.5",
     "@tanstack/react-query": "*",
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "qrcode.react": "^4.2.0"
   }
 }
