@@ -19,6 +19,8 @@ export default function AdminDashboard() {
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const { data: stats, isLoading } = useQuery({
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryKey: ["dashboardStats", user?.id, canViewOrders, dateRange],
     queryFn: async () => {
       let url = "/api/analytics/dashboard";

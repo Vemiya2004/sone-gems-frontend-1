@@ -38,6 +38,8 @@ export default function AdminOrders() {
   const { toast } = useToast();
 
   const { data: orders, isLoading, refetch } = useQuery({
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryKey: ["orders", search, statusTab, dateRange],
     queryFn: async () => {
       const token = localStorage.getItem("wg_token") || "";
@@ -108,6 +110,14 @@ export default function AdminOrders() {
 
   const sd = viewOrder?.shippingDetails;
 
+  const ordersForTab = (tab: string) => (orders ?? []).filter((order: any) => {
+    if (order.pickupType === "appointment") return false;
+    if (tab === "review") return !!order.paymentReview;
+    if (order.paymentReview || (order.paymentMethod === "card" && !order.isPaid)) return false;
+    return tab === "all" || order.status === tab;
+  });
+  const rows = ordersForTab(statusTab);
+
   return (
     <AdminLayout>
       <div className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -130,13 +140,12 @@ export default function AdminOrders() {
         <CardContent className="p-0">
           <div className="p-4 border-b border-slate-800 overflow-x-auto">
             <Tabs value={statusTab} onValueChange={setStatusTab}>
-              <TabsList className="bg-slate-950 border border-slate-800 h-auto p-1 flex-wrap md:flex-nowrap">
-                {["all", "processing", "confirmed", "shipped", "delivered", "rejected"].map(s => {
-                  const visibleOrders = orders ? orders.filter((o:any) => !(o.paymentMethod === "card" && !o.isPaid)) : [];
-                  const count = visibleOrders ? (s === "all" ? visibleOrders.filter((o:any) => o.pickupType !== "appointment").length : visibleOrders.filter((o:any) => o.status === s && o.pickupType !== "appointment").length) : 0;
+              <TabsList className="bg-slate-950 border border-slate-800 h-auto p-1 flex-wrap">
+                {["all", "processing", "confirmed", "shipped", "delivered", "rejected", "review"].map(s => {
+                  const count = ordersForTab(s).length;
                   return (
                     <TabsTrigger key={s} value={s} className="data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100 capitalize flex items-center gap-2">
-                      {s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
+                      {s === "review" ? "Payment review" : s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
                       {count > 0 && (
                         <span className="bg-slate-800 text-slate-400 text-[10px] px-1.5 py-0.5 rounded-sm">
                           {count}
@@ -167,8 +176,8 @@ export default function AdminOrders() {
                   Array(5).fill(0).map((_, i) => (
                     <tr key={i}><td colSpan={7} className="px-6 py-4"><Skeleton className="h-10 bg-slate-800" /></td></tr>
                   ))
-                ) : orders && orders.filter((o:any) => !(o.paymentMethod === "card" && !o.isPaid) && o.pickupType !== "appointment" && (statusTab === "all" || o.status === statusTab)).length > 0 ? (
-                  orders.filter((o:any) => !(o.paymentMethod === "card" && !o.isPaid) && o.pickupType !== "appointment" && (statusTab === "all" || o.status === statusTab)).map((order:any) => (
+                ) : rows.length > 0 ? (
+                  rows.map((order:any) => (
                     <tr key={order.id} className={`hover:bg-slate-800/50 transition-colors cursor-pointer ${!order.isRead ? 'bg-slate-800/20' : ''}`} onClick={() => handleViewOrder(order)}>
                       <td className="px-6 py-4 relative">
                         {!order.isRead && <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-blue-500" title="New unread order" />}

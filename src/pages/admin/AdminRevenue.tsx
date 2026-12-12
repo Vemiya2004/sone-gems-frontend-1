@@ -14,6 +14,8 @@ export default function AdminRevenue() {
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const { data: revenue, isLoading } = useQuery({
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryKey: ["revenue", period, dateRange],
     queryFn: async () => {
       const token = localStorage.getItem("wg_token") || "";

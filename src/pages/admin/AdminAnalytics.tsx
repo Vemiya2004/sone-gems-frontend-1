@@ -14,6 +14,8 @@ export default function AdminAnalytics() {
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   
   const { data, isLoading } = useQuery({
+    staleTime: 0,
+    refetchOnWindowFocus: true,
     queryKey: ["analytics", period, dateRange],
     queryFn: async () => {
       const token = localStorage.getItem("wg_token") || "";
