@@ -250,11 +250,11 @@ export default function AdminStaff() {
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Login Start Time</Label>
+                <Label>Start (Sri Lanka time)</Label>
                 <Input type="time" value={form.loginTimeStart} onChange={e => setForm(f => ({ ...f, loginTimeStart: e.target.value }))} className="bg-slate-950 border-slate-800" />
               </div>
               <div className="space-y-2">
-                <Label>Login End Time</Label>
+                <Label>End (Sri Lanka time)</Label>
                 <Input type="time" value={form.loginTimeEnd} onChange={e => setForm(f => ({ ...f, loginTimeEnd: e.target.value }))} className="bg-slate-950 border-slate-800" />
               </div>
             </div>

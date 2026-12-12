@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { User, UserRole } from "@/api-client";
+import { useSession } from "./useSession";
 import { queryClient } from "@/lib/queryClient";
 
 interface AuthContextType {
@@ -49,7 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.setItem("wg_permissions", JSON.stringify(perms));
   };
 
-  const logout = () => {
+  const logout = useCallback(() => {
     queryClient.clear();
     setToken(null);
     setUser(null);
@@ -57,13 +58,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("wg_token");
     localStorage.removeItem("wg_user");
     localStorage.removeItem("wg_permissions");
-  };
+  }, []);
+
+  const replaceToken = useCallback((next: string) => {
+    localStorage.setItem("wg_token", next);
+    setToken(next);
+  }, []);
+  const expire = useCallback(() => {
+    logout();
+    if (window.location.pathname.startsWith("/profile")) window.location.replace("/auth");
+  }, [logout]);
+  const warning = useSession(token, replaceToken, expire);
 
   useEffect(() => {
-    const expired = () => logout();
-    window.addEventListener("admin-session-expired", expired);
-    return () => window.removeEventListener("admin-session-expired", expired);
-  }, []);
+    const sync = (event: StorageEvent) => {
+      if (event.key !== "wg_token" && event.key !== null) return;
+      const next = localStorage.getItem("wg_token");
+      const saved = localStorage.getItem("wg_user");
+      const updated = saved ? sanitizeUser(JSON.parse(saved)) : null;
+      if (!next || !updated || updated.id !== user?.id || updated.role !== user?.role) {
+        queryClient.clear();
+        window.location.reload();
+        return;
+      }
+      setToken(next);
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [user?.id, user?.role]);
+
+  useEffect(() => {
+    const expired = expire;
+    window.addEventListener("session-expired", expired);
+    return () => window.removeEventListener("session-expired", expired);
+  }, [expire]);
 
   return (
     <AuthContext.Provider
@@ -78,6 +106,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!token && !!user,
       }}
     >
+      {warning && (
+        <div role="alert" className="fixed inset-x-0 top-0 z-[9999] bg-amber-200 p-3 text-center text-sm font-medium text-slate-950">
+          {warning}
+        </div>
+      )}
       {children}
     </AuthContext.Provider>
   );
