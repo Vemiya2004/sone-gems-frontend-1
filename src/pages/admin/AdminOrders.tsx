@@ -18,14 +18,14 @@ import { useToast } from "@/hooks/use-toast";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 
 function PaymentMethodIcon({ method }: { method: string }) {
-  if (method === "pay_on_delivery") return <Truck className="h-4 w-4" />;
+  if (method === "pay_on_delivery" || method === "cod") return <Truck className="h-4 w-4" />;
   if (method === "card") return <CreditCard className="h-4 w-4" />;
   return <Store className="h-4 w-4" />;
 }
 
 function PaymentMethodLabel({ method }: { method: string }) {
-  if (method === "pay_on_delivery") return "Pay on Delivery";
-  if (method === "card") return "Card (Shop Pickup)";
+  if (method === "pay_on_delivery" || method === "cod") return "Pay on Delivery";
+  if (method === "card") return "Card";
   if (method === "shop") return "Buy at Shop";
   return method;
 }
@@ -101,7 +101,8 @@ export default function AdminOrders() {
         toast({ title: "Status updated" });
         refetch();
         if (viewOrder?.id === id) setViewOrder(updated);
-      }
+      },
+      onError: (err) => { refetch(); toast({title:"Status not changed",description:err.message,variant:"destructive"}); }
     });
   };
 
@@ -197,6 +198,7 @@ export default function AdminOrders() {
                         </Badge>
                       </td>
                       <td className="px-6 py-4">
+                        {order.paymentReview && <p className="text-amber-300 font-semibold">Review: {order.paymentReview}</p>}
                         {order.isPaid ? (
                           <div className="flex items-center text-emerald-400 text-xs"><CheckCircle className="h-3 w-3 mr-1" /> Paid</div>
                         ) : (
@@ -204,7 +206,7 @@ export default function AdminOrders() {
                         )}
                       </td>
                       <td className="px-6 py-4 text-right space-x-2" onClick={e => e.stopPropagation()}>
-                        {!order.isPaid && (
+                        {!order.isPaid && !order.managedCard && (
                           <Button size="sm" variant="outline" className="border-slate-700 text-slate-300 h-8" onClick={(e) => handleMarkPaid(order.id, e)}>
                             Mark Paid
                           </Button>
@@ -254,6 +256,7 @@ export default function AdminOrders() {
                 </div>
                 <div>
                   <p className="text-slate-400 text-xs mb-1">Payment Status</p>
+                  {viewOrder.paymentReview && <p className="text-amber-300">Review in PayHere: {viewOrder.paymentReview}</p>}
                   {viewOrder.isPaid ? (
                     <span className="text-emerald-400 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Paid</span>
                   ) : (
@@ -262,13 +265,13 @@ export default function AdminOrders() {
                 </div>
                 <div>
                   <p className="text-slate-400 text-xs mb-2">Order Status</p>
-                  <Select value={viewOrder.status} onValueChange={(val) => handleStatusChange(viewOrder.id, val)}>
+                  <Select disabled={viewOrder.managedCard && !viewOrder.isPaid && (viewOrder.status === "rejected" || !!viewOrder.paymentReview)} value={viewOrder.status} onValueChange={(val) => handleStatusChange(viewOrder.id, val)}>
                     <SelectTrigger className="bg-slate-800 border-slate-700 h-8 text-sm">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-800 border-slate-700 text-slate-200">
                       {["processing", "confirmed", "shipped", "delivered", "rejected"].map(s => (
-                        <SelectItem key={s} value={s} className="capitalize">{s}</SelectItem>
+                        <SelectItem disabled={viewOrder.managedCard && !viewOrder.isPaid && !["processing","rejected"].includes(s)} key={s} value={s} className="capitalize">{s}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -385,7 +388,7 @@ export default function AdminOrders() {
                 </div>
               </div>
 
-              {!viewOrder.isPaid && (
+              {!viewOrder.isPaid && !viewOrder.managedCard && (
                 <Button className="w-full bg-emerald-700 hover:bg-emerald-600 text-white" onClick={(e) => handleMarkPaid(viewOrder.id, e)}>
                   <CheckCircle className="h-4 w-4 mr-2" /> Mark as Paid
                 </Button>

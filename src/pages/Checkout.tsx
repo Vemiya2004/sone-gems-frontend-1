@@ -27,6 +27,8 @@ export default function Checkout() {
   const { toast } = useToast();
   const createOrderMutation = useCreateOrder();
 
+  const checkout = React.useRef({signature:"",key:"",busy:false});
+  const [paying,setPaying] = useState(false);
   const [flow, setFlow] = useState<PaymentFlow>(null);
   const [shopSubFlow, setShopSubFlow] = useState<ShopSubFlow>(null);
   const [step, setStep] = useState(0);
@@ -72,6 +74,7 @@ export default function Checkout() {
   };
 
   const handleCreateOrder = () => {
+    if (checkout.current.busy || paying) return;
     let paymentMethod = "";
     let pickupType = "";
 
@@ -110,18 +113,29 @@ export default function Checkout() {
       } : {}),
     };
 
-    createOrderMutation.mutate({
-      data: {
+    const data = {
         items,
         shippingDetails,
         paymentMethod: paymentMethod as any,
         pickupType: pickupType as any,
         total: finalTotal,
         shippingCost: flow === "delivery" ? shippingCost : 0,
-      }
-    }, {
+    };
+    const signature = JSON.stringify(data);
+    if (signature !== checkout.current.signature) {
+      checkout.current = {signature,key:crypto.randomUUID(),busy:false};
+    }
+    checkout.current.busy = true;
+    const request = {...data,checkoutKey:checkout.current.key};
+    createOrderMutation.mutate({data:request}, {
       onSuccess: (order) => {
-        if (paymentMethod === "card") {
+        if (paymentMethod === "card" && !order.isPaid) {
+          if ((order as any).paymentReview) {
+            toast({title:"Payment under review",description:"Please check My Orders before paying again."});
+            setLocation("/profile/orders");
+            return;
+          }
+          setPaying(true);
           initiatePayHere(order, finalTotal);
         } else {
           clearCart();
@@ -129,7 +143,9 @@ export default function Checkout() {
           setStep(99);
         }
       },
+      onSettled: () => { checkout.current.busy=false; },
       onError: (err: any) => {
+        if (err.status === 409) checkout.current.signature = "";
         toast({ title: "Order failed", description: err.message, variant: "destructive" });
       }
     });
@@ -157,7 +173,7 @@ export default function Checkout() {
         })
       });
 
-      if (!res.ok) throw new Error("Failed to initialize payment");
+      if (!res.ok) throw new Error((await res.json()).error || "Failed to initialize payment");
       
       const paymentData = await res.json();
 
@@ -174,22 +190,23 @@ export default function Checkout() {
             const res = await fetch(`${baseUrl}/api/orders/${order.id}`, {
               headers: { "Authorization": `Bearer ${localStorage.getItem("wg_token")}` }
             });
+            if (!res.ok) throw new Error("Order status unavailable");
             const dbOrder = await res.json();
             if (dbOrder.isPaid) {
               toast({ title: "Payment Successful", description: `Order ${payhereOrderId} has been paid.` });
               clearCart();
-              setSuccessOrder(order);
+              setSuccessOrder(dbOrder);
               setStep(99);
             } else if (attempts < 5) {
               attempts++;
               setTimeout(checkPayment, 2000);
             } else {
-              toast({ title: "Payment Failed", description: "Payment was not confirmed by the gateway. Please try again.", variant: "destructive" });
-              setLocation("/cart");
+              toast({ title: "Payment not yet confirmed", description: "Check My Orders before paying again." });
+              setLocation("/profile/orders");
             }
           } catch (e) {
             toast({ title: "Error", description: "Could not verify payment status.", variant: "destructive" });
-            setLocation("/cart");
+            setLocation("/profile/orders");
           }
         };
         checkPayment();
@@ -207,6 +224,7 @@ export default function Checkout() {
 
       (window as any).payhere.startPayment(paymentData);
     } catch (err: any) {
+      setPaying(false);
       toast({ title: "Payment Initiation Failed", description: err.message, variant: "destructive" });
     }
   };
@@ -541,6 +559,9 @@ export default function Checkout() {
                 </div>
               </div>
 
+              {((flow === "delivery" && deliveryPayment === "card") || (flow === "shop" && shopSubFlow === "pay_now")) && (
+                <p className="text-sm text-muted-foreground">Card orders reserve stock for 30 minutes. If payment is pending, check My Orders before trying again.</p>
+              )}
               <div className="flex justify-between">
                 <Button variant="outline" onClick={() => {
                   if (flow === "delivery") setStep(2);
@@ -549,10 +570,10 @@ export default function Checkout() {
                 <Button
                   size="lg"
                   onClick={handleCreateOrder}
-                  disabled={createOrderMutation.isPending}
+                  disabled={paying || createOrderMutation.isPending}
                   className="px-8"
                 >
-                  {createOrderMutation.isPending ? (
+                  {paying || createOrderMutation.isPending ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
                   ) : flow === "shop" ? (
                     "Send Order"
