@@ -1,3 +1,4 @@
+import { ActivityLog } from "./ActivityLog";
 import { FactorSettings } from "@/components/auth/FactorPrompt";
 import React, { useState } from "react";
 import { AdminLayout } from "@/components/layout/AdminLayout";
@@ -9,7 +10,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useLocation } from "wouter";
 
 export default function AdminSettings() {
-  const { logout } = useAuth();
+  const { logout, isAdmin } = useAuth();
   const [, setLocation] = useLocation();
   const [isDarkMode, setIsDarkMode] = React.useState(() => {
     return document.documentElement.classList.contains("dark");
@@ -39,6 +40,7 @@ export default function AdminSettings() {
 
       <div className="grid md:grid-cols-2 gap-6">
         <FactorSettings />
+        {isAdmin && <ActivityLog />}
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle className="text-slate-100">Appearance</CardTitle>
