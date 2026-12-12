@@ -80,7 +80,7 @@ function inferMainCategory(cat: string): string {
 }
 
 const getApiBase = () => {
-  const domain = (import.meta as any).env?.VITE_API_URL || "https://sone-gems-backend.onrender.com";
+  const domain = (import.meta as any).env?.VITE_API_URL || "https://api.sonegems.store";
   return domain;
 };
 
@@ -112,7 +112,7 @@ export default function AdminMenu() {
     queryKey: ["banners", "all"],
     queryFn: async () => {
       const token = getToken();
-      const baseUrl = import.meta.env.VITE_API_URL || "https://sone-gems-backend.onrender.com";
+      const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       const res = await fetch(`${baseUrl}/api/banners/all`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });

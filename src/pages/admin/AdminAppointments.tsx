@@ -17,6 +17,20 @@ import { Search, CheckCircle, Clock, Package, MapPin, CreditCard, Truck, Store, 
 import { useToast } from "@/hooks/use-toast";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 
+interface AppointmentOrder {
+  id: string;
+  orderId: string;
+  pickupType: string;
+  createdAt: string;
+  userName?: string | null;
+  userEmail?: string | null;
+  total: number;
+  paymentMethod: string;
+  status: string;
+  isPaid: boolean;
+  isRead: boolean;
+}
+
 function PaymentMethodIcon({ method }: { method: string }) {
   if (method === "pay_on_delivery") return <Truck className="h-4 w-4" />;
   if (method === "card") return <CreditCard className="h-4 w-4" />;
@@ -37,11 +51,11 @@ export default function AdminAppointments() {
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
-  const { data: orders, isLoading, refetch } = useQuery({
+  const { data: orders, isLoading, refetch } = useQuery<AppointmentOrder[]>({
     queryKey: ["appointments", search, statusTab, dateRange],
     queryFn: async () => {
       const token = localStorage.getItem("wg_token") || "";
-      const baseUrl = import.meta.env.VITE_API_URL || "https://sone-gems-backend.onrender.com";
+      const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       const params = new URLSearchParams();
       if (search) params.append("search", search);
       if (statusTab !== "all") params.append("status", statusTab);
@@ -62,7 +76,7 @@ export default function AdminAppointments() {
 
   const markReadMutation = useMutation({
     mutationFn: async (id: string) => {
-      const baseUrl = import.meta.env.VITE_API_URL || "https://sone-gems-backend.onrender.com";
+      const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       const token = localStorage.getItem("wg_token") || "";
       const res = await fetch(`${baseUrl}/api/orders/${id}/read`, { 
         method: "PATCH", 

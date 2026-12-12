@@ -28,7 +28,7 @@ export interface BlogInput {
 }
 
 export const getApiBaseUrl = () =>
-  (import.meta as any).env?.VITE_API_URL || "https://sone-gems-backend.onrender.com";
+  (import.meta as any).env?.VITE_API_URL || "https://api.sonegems.store";
 
 export async function fetchPublishedBlogs(): Promise<BlogPost[]> {
   return customFetch<BlogPost[]>("/api/blogs", { method: "GET" });

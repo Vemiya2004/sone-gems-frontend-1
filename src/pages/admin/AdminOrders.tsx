@@ -41,7 +41,7 @@ export default function AdminOrders() {
     queryKey: ["orders", search, statusTab, dateRange],
     queryFn: async () => {
       const token = localStorage.getItem("wg_token") || "";
-      const baseUrl = import.meta.env.VITE_API_URL || "https://sone-gems-backend.onrender.com";
+      const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       const params = new URLSearchParams();
       if (search) params.append("search", search);
       // We fetch all orders and filter on the client to get badge counts for tabs
@@ -62,7 +62,7 @@ export default function AdminOrders() {
 
   const markReadMutation = useMutation({
     mutationFn: async (id: string) => {
-      const baseUrl = import.meta.env.VITE_API_URL || "https://sone-gems-backend.onrender.com";
+      const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       const token = localStorage.getItem("wg_token") || "";
       const res = await fetch(`${baseUrl}/api/orders/${id}/read`, { 
         method: "PATCH", 
