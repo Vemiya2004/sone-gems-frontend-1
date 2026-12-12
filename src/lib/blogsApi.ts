@@ -1,3 +1,4 @@
+import { checkImages, uploadError } from "./imageUpload";
 import { customFetch } from "@/api-client/custom-fetch";
 
 export interface BlogPost {
@@ -62,6 +63,7 @@ export async function deleteBlogPost(id: string): Promise<void> {
 
 export async function uploadBlogImages(files: File[]): Promise<string[]> {
   const token = localStorage.getItem("wg_token") || "";
+  await checkImages(files);
   const formData = new FormData();
   files.forEach((file) => formData.append("files", file));
 
@@ -71,10 +73,7 @@ export async function uploadBlogImages(files: File[]): Promise<string[]> {
     body: formData,
   });
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "Upload failed");
-    throw new Error(errText || "Image upload failed");
-  }
+  if (!res.ok) throw await uploadError(res);
 
   const data = await res.json();
   return Array.isArray(data.urls) ? data.urls : [];

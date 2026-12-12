@@ -1,3 +1,4 @@
+import { imageTypes } from "@/lib/imageUpload";
 import React, { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AdminLayout } from "@/components/layout/AdminLayout";
@@ -591,7 +592,7 @@ export default function AdminBlogs() {
                   id="blog-multi-image-upload"
                   type="file"
                   multiple
-                  accept="image/*"
+                  accept={imageTypes}
                   className="hidden"
                   onChange={handleFilesSelected}
                   disabled={uploading}

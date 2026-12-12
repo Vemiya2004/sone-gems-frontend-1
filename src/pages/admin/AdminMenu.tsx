@@ -1,3 +1,4 @@
+import { imageTypes, checkImages, uploadError } from "@/lib/imageUpload";
 import React, { useState, useRef } from "react";
 import {
   useListGems,
@@ -85,6 +86,7 @@ const getApiBase = () => {
 };
 
 async function uploadImage(file: File, token: string): Promise<string> {
+  await checkImages([file]);
   const formData = new FormData();
   formData.append("files", file);
   const base = getApiBase();
@@ -93,7 +95,7 @@ async function uploadImage(file: File, token: string): Promise<string> {
     headers: { Authorization: `Bearer ${token}` },
     body: formData,
   });
-  if (!res.ok) throw new Error("Upload failed");
+  if (!res.ok) throw await uploadError(res);
   const data = await res.json();
   return data.urls[0];
 }
@@ -157,8 +159,8 @@ export default function AdminMenu() {
       const url = await uploadImage(e.target.files[0], getToken());
       setGemForm(f => ({ ...f, images: [...f.images, url] }));
       toast({ title: "Image uploaded" });
-    } catch {
-      toast({ title: "Upload failed", variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Upload failed", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setUploading(false);
       if (gemImageInputRef.current) gemImageInputRef.current.value = "";
@@ -242,8 +244,8 @@ export default function AdminMenu() {
       const url = await uploadImage(e.target.files[0], getToken());
       setBannerForm(f => ({ ...f, image: url }));
       toast({ title: "Banner image uploaded" });
-    } catch {
-      toast({ title: "Upload failed", variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Upload failed", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     } finally {
       setBannerUploading(false);
       if (bannerImageRef.current) bannerImageRef.current.value = "";
@@ -733,7 +735,7 @@ export default function AdminMenu() {
                 <Label htmlFor="gem-image-upload" className="w-16 h-16 border border-dashed border-slate-700 rounded flex items-center justify-center cursor-pointer hover:bg-slate-800 transition-colors">
                   {uploading ? <Loader2 className="h-5 w-5 animate-spin text-slate-400" /> : <Upload className="h-5 w-5 text-slate-500" />}
                 </Label>
-                <input ref={gemImageInputRef} id="gem-image-upload" type="file" className="hidden" accept="image/*" onChange={handleGemImageUpload} disabled={uploading} />
+                <input ref={gemImageInputRef} id="gem-image-upload" type="file" className="hidden" accept={imageTypes} onChange={handleGemImageUpload} disabled={uploading} />
               </div>
             </div>
 
@@ -771,7 +773,7 @@ export default function AdminMenu() {
                   {bannerUploading ? <Loader2 className="h-6 w-6 animate-spin text-slate-400" /> : <><Upload className="h-8 w-8 text-slate-500 mb-2" /><span className="text-sm text-slate-500">Click to upload banner image</span></>}
                 </Label>
               )}
-              <input ref={bannerImageRef} id="banner-image-upload" type="file" className="hidden" accept="image/*" onChange={handleBannerImageUpload} disabled={bannerUploading} />
+              <input ref={bannerImageRef} id="banner-image-upload" type="file" className="hidden" accept={imageTypes} onChange={handleBannerImageUpload} disabled={bannerUploading} />
               <Input
                 placeholder="Or paste image URL..."
                 value={bannerForm.image}
