@@ -224,6 +224,17 @@ export default function AdminMenu() {
     isActive: true,
   });
 
+  const isOfferBanner = bannerForm.bannerType === "offer";
+  const bannerCategory = bannerForm.linkedCategory;
+  const bannerMain = Object.keys(SUB_CATEGORIES_BY_MAIN).find(main =>
+    SUB_CATEGORIES_BY_MAIN[main].includes(bannerCategory)
+  ) ?? bannerCategory;
+  const bannerSubs = Object.hasOwn(SUB_CATEGORIES_BY_MAIN, bannerMain)
+    ? SUB_CATEGORIES_BY_MAIN[bannerMain] : [];
+  const bannerMains = Array.from(new Set([...allCategories, bannerMain])).filter(cat =>
+    cat && !Object.values(SUB_CATEGORIES_BY_MAIN).some(subs => subs.includes(cat))
+  );
+
   const handleBannerImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files?.length) return;
     setBannerUploading(true);
@@ -249,8 +260,8 @@ export default function AdminMenu() {
       image: bannerForm.image,
       bannerType: bannerForm.bannerType,
       expiryDate,
-      linkedGemId: bannerForm.linkedGemId || undefined,
-      linkedCategory: bannerForm.linkedCategory || undefined,
+      linkedGemId: bannerForm.linkedGemId || (isOfferBanner ? null : undefined),
+      linkedCategory: bannerCategory || (isOfferBanner ? null : undefined),
       isActive: bannerForm.isActive,
     };
     if (editingBannerId) {
@@ -774,30 +785,64 @@ export default function AdminMenu() {
                 <Input type="number" min="1" placeholder="No expiry" value={bannerForm.expiryDays} onChange={e => setBannerForm(f => ({ ...f, expiryDays: e.target.value }))} className="bg-slate-950 border-slate-800" />
               </div>
               <div className="space-y-2">
-                <Label>Link to Category</Label>
-                <Select value={bannerForm.linkedCategory || "_none"} onValueChange={v => setBannerForm(f => ({ ...f, linkedCategory: v === "_none" ? "" : v }))}>
+                <Label>{isOfferBanner ? "Main Category" : "Link to Category"}</Label>
+                <Select
+                  value={(isOfferBanner ? bannerMain : bannerCategory) || "_none"}
+                  onValueChange={v => setBannerForm(f => ({
+                    ...f, linkedCategory: v === "_none" ? "" : v,
+                    linkedGemId: isOfferBanner ? "" : f.linkedGemId,
+                  }))}>
                   <SelectTrigger className="bg-slate-950 border-slate-800">
                     <SelectValue placeholder="None" />
                   </SelectTrigger>
                   <SelectContent className="bg-slate-900 border-slate-800 text-slate-200 max-h-48">
                     <SelectItem value="_none">None</SelectItem>
-                    {allCategories.map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
+                    {(isOfferBanner ? bannerMains : allCategories).map(cat => <SelectItem key={cat} value={cat}>{cat}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label>Link to Specific Gem (Gem ID)</Label>
-              <Select value={bannerForm.linkedGemId || "_none"} onValueChange={v => setBannerForm(f => ({ ...f, linkedGemId: v === "_none" ? "" : v }))}>
-                <SelectTrigger className="bg-slate-950 border-slate-800">
-                  <SelectValue placeholder="None" />
-                </SelectTrigger>
-                <SelectContent className="bg-slate-900 border-slate-800 text-slate-200 max-h-48">
-                  <SelectItem value="_none">None</SelectItem>
-                  {gems.map(g => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </div>
+            {isOfferBanner ? (
+              <div className="space-y-2">
+                <Label htmlFor="offer-subcategory">Categories (Sub-Category)</Label>
+                <Select
+                  disabled={!bannerSubs.length}
+                  value={bannerSubs.includes(bannerCategory) ? bannerCategory : "_all"}
+                  onValueChange={v => setBannerForm(f => ({
+                    ...f, linkedCategory: v === "_all" ? bannerMain : v, linkedGemId: "",
+                  }))}
+                >
+                  <SelectTrigger id="offer-subcategory" className="bg-slate-950 border-slate-800">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-slate-800 text-slate-200 max-h-48">
+                    <SelectItem value="_all">{bannerMain ? "All " + bannerMain : "Select a main category first"}</SelectItem>
+                    {bannerSubs.map(sub => <SelectItem key={sub} value={sub}>{sub}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+                {bannerForm.linkedGemId && (
+                  <p className="text-sm text-slate-300">
+                    This banner links to a specific gem.{" "}
+                    <button type="button" className="underline" onClick={() => setBannerForm(f => ({ ...f, linkedGemId: "" }))}>
+                      Remove gem link
+                    </button>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <Label>Link to Specific Gem (Gem ID)</Label>
+                <Select value={bannerForm.linkedGemId || "_none"} onValueChange={v => setBannerForm(f => ({ ...f, linkedGemId: v === "_none" ? "" : v }))}>
+                  <SelectTrigger className="bg-slate-950 border-slate-800">
+                    <SelectValue placeholder="None" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-slate-900 border-slate-800 text-slate-200 max-h-48">
+                    <SelectItem value="_none">None</SelectItem>
+                    {gems.map(g => <SelectItem key={g.id} value={g.id}>{g.name}</SelectItem>)}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="flex items-center gap-3">
               <Switch checked={bannerForm.isActive} onCheckedChange={v => setBannerForm(f => ({ ...f, isActive: v }))} />
               <Label>Active (visible on homepage)</Label>
