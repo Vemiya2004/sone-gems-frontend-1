@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { User, UserRole } from "@/api-client";
-import { setAuthTokenGetter } from "@/api-client";
+import { queryClient } from "@/lib/queryClient";
 
 interface AuthContextType {
   user: User | null;
@@ -38,10 +38,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return saved ? JSON.parse(saved) : [];
   });
 
-  useEffect(() => {
-    setAuthTokenGetter(() => localStorage.getItem("wg_token"));
-  }, []);
-
   const login = (newToken: string, newUser: User) => {
     const cleanUser = sanitizeUser(newUser) as User;
     setToken(newToken);
@@ -54,6 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    queryClient.clear();
     setToken(null);
     setUser(null);
     setPermissions([]);
@@ -61,6 +58,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("wg_user");
     localStorage.removeItem("wg_permissions");
   };
+
+  useEffect(() => {
+    const expired = () => logout();
+    window.addEventListener("admin-session-expired", expired);
+    return () => window.removeEventListener("admin-session-expired", expired);
+  }, []);
 
   return (
     <AuthContext.Provider

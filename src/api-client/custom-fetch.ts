@@ -363,6 +363,13 @@ export async function customFetch<T = unknown>(
   const response = await fetch(input, { ...init, method, headers });
 
   if (!response.ok) {
+    if (response.status === 401 && method === "GET" && window.location.pathname.startsWith("/admin/")) {
+      const token = localStorage.getItem("wg_token");
+      // A late response from an older session must not log out a new one.
+      if (token && headers.get("authorization") === "Bearer " + token) {
+        window.dispatchEvent(new Event("admin-session-expired"));
+      }
+    }
     const errorData = await parseErrorBody(response, method);
     throw new ApiError(response, errorData, requestInfo);
   }

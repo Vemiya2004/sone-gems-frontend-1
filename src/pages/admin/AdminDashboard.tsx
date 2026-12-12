@@ -1,3 +1,4 @@
+import { customFetch } from "@/api-client/custom-fetch";
 import React, { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -17,15 +18,11 @@ export default function AdminDashboard() {
   const { data: stats, isLoading } = useQuery({
     queryKey: ["dashboardStats", dateRange],
     queryFn: async () => {
-      const token = localStorage.getItem("wg_token") || "";
-      const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
-      let url = `${baseUrl}/api/analytics/dashboard`;
+      let url = "/api/analytics/dashboard";
       if (dateRange?.from && dateRange?.to) {
         url += `?startDate=${dateRange.from.toISOString()}&endDate=${dateRange.to.toISOString()}`;
       }
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      if (!res.ok) throw new Error("Failed to load stats");
-      return res.json();
+      return customFetch<any>(url);
     }
   });
 
