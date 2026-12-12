@@ -200,8 +200,11 @@ export default function AdminDashboard() {
                   </div>
                   <div className="text-right">
                     <div className="font-medium text-slate-200">{formatCurrency(order.total)}</div>
-                    <div className={`text-xs mt-1 ${order.isPaid ? 'text-emerald-400' : 'text-amber-400'}`}>
-                      {order.isPaid ? 'Paid' : 'Pending'}
+                    <div className={`text-xs mt-1 ${order.isPaid && !order.paymentReview ? 'text-emerald-400' : 'text-amber-400'}`}>
+                      {order.paymentReview || (order.isPaid ? "Paid" : order.status === "rejected" ? "Rejected" :
+                        order.reservedUntil ? "Reserved until " + new Date(order.reservedUntil).toLocaleTimeString("en-LK", {
+                          timeZone: "Asia/Colombo", hour: "2-digit", minute: "2-digit", hour12: true
+                        }) + " SL" : "Pending")}
                     </div>
                   </div>
                 </div>

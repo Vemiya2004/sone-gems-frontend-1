@@ -154,7 +154,7 @@ export default function ProfileOrderDetail() {
                       <CheckCircle2 className="h-4 w-4 mr-1" /> Paid
                     </span>
                   ) : (
-                    <span className="text-amber-600 font-medium">Pending</span>
+                    <span className="text-amber-600 font-medium">{order.status === "rejected" ? "Unpaid" : "Pending"}</span>
                   )}
                 </div>
               </div>

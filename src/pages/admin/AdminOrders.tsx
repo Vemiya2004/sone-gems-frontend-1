@@ -202,7 +202,7 @@ export default function AdminOrders() {
                         {order.isPaid ? (
                           <div className="flex items-center text-emerald-400 text-xs"><CheckCircle className="h-3 w-3 mr-1" /> Paid</div>
                         ) : (
-                          <div className="flex items-center text-amber-400 text-xs"><Clock className="h-3 w-3 mr-1" /> Pending</div>
+                          <div className="flex items-center text-amber-400 text-xs"><Clock className="h-3 w-3 mr-1" /> {order.status === "rejected" ? "Unpaid" : "Pending"}</div>
                         )}
                       </td>
                       <td className="px-6 py-4 text-right space-x-2" onClick={e => e.stopPropagation()}>
@@ -260,7 +260,7 @@ export default function AdminOrders() {
                   {viewOrder.isPaid ? (
                     <span className="text-emerald-400 flex items-center gap-1"><CheckCircle className="h-3 w-3" /> Paid</span>
                   ) : (
-                    <span className="text-amber-400 flex items-center gap-1"><Clock className="h-3 w-3" /> Pending</span>
+                    <span className="text-amber-400 flex items-center gap-1"><Clock className="h-3 w-3" /> {viewOrder.status === "rejected" ? "Unpaid" : "Pending"}</span>
                   )}
                 </div>
                 <div>
