@@ -1,3 +1,4 @@
+import { useAuth } from "@/context/AuthContext";
 import { customFetch } from "@/api-client/custom-fetch";
 import React, { useState } from "react";
 import { Link } from "wouter";
@@ -13,10 +14,12 @@ import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { Badge } from "@/components/ui/badge";
 
 export default function AdminDashboard() {
+  const { isAdmin, permissions, user } = useAuth();
+  const canViewOrders = isAdmin || permissions.includes("orders");
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const { data: stats, isLoading } = useQuery({
-    queryKey: ["dashboardStats", dateRange],
+    queryKey: ["dashboardStats", user?.id, canViewOrders, dateRange],
     queryFn: async () => {
       let url = "/api/analytics/dashboard";
       if (dateRange?.from && dateRange?.to) {
@@ -182,6 +185,7 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
 
+        {canViewOrders && (
         <Card className="bg-slate-900 border-slate-800">
           <CardHeader>
             <CardTitle className="text-slate-200">Recent Orders</CardTitle>
@@ -211,6 +215,7 @@ export default function AdminDashboard() {
             </div>
           </CardContent>
         </Card>
+        )}
       </div>
 
     </AdminLayout>

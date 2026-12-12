@@ -35,7 +35,10 @@ const ICONS: Record<string, any> = {
 export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { logout, user, permissions } = useAuth();
-  const { data: orders } = useListOrders();
+  const canViewOrders = user?.role === "admin" || permissions.includes("orders");
+  const { data: orders } = useListOrders(undefined, {
+    query: { queryKey: ["/api/orders", user?.id], enabled: canViewOrders },
+  });
 
   const isAdmin = user?.role === "admin";
 

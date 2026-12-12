@@ -1,3 +1,4 @@
+import { useAuth } from "@/context/AuthContext";
 import React, { useState } from "react";
 import { useListStaff, useCreateStaff, useUpdateStaff, useDeleteStaff } from "@/api-client";
 import { AdminLayout } from "@/components/layout/AdminLayout";
@@ -26,6 +27,7 @@ const ALL_PERMISSIONS = [
 ];
 
 export default function AdminStaff() {
+  const { isAdmin } = useAuth();
   const { data: staff, isLoading, refetch } = useListStaff();
   const createStaffMutation = useCreateStaff();
   const updateStaffMutation = useUpdateStaff();
@@ -126,9 +128,11 @@ export default function AdminStaff() {
           <p className="text-slate-400 mt-1">Control admin and staff access and permissions</p>
         </div>
 
+        {isAdmin && (
         <Button className="bg-amber-600 hover:bg-amber-700 text-white" onClick={handleCreateNew}>
           <Plus className="h-4 w-4 mr-2" /> Add Staff
         </Button>
+        )}
       </div>
 
       <Card className="bg-slate-900 border-slate-800">
@@ -142,7 +146,7 @@ export default function AdminStaff() {
                   <th className="px-6 py-4">Allowed Hours</th>
                   <th className="px-6 py-4">Permissions</th>
                   <th className="px-6 py-4">Created</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
+                  {isAdmin && <th className="px-6 py-4 text-right">Actions</th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
@@ -190,6 +194,7 @@ export default function AdminStaff() {
                       <td className="px-6 py-4 text-slate-500 text-xs">
                         {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : ''}
                       </td>
+                      {isAdmin && (
                       <td className="px-6 py-4 text-right space-x-2">
                         <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleOpenEdit(s)}>
                           <Edit className="h-4 w-4 text-blue-400" />
@@ -198,6 +203,7 @@ export default function AdminStaff() {
                           <Trash2 className="h-4 w-4 text-red-400" />
                         </Button>
                       </td>
+                      )}
                     </tr>
                   ))
                 ) : (
