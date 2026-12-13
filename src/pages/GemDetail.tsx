@@ -17,6 +17,7 @@ import { ShieldCheck, MapPin, Share2, Plus, Minus, ShoppingBag, Loader2 } from "
 import { FaFacebook, FaTwitter } from "react-icons/fa";
 import { useToast } from "@/hooks/use-toast";
 import { useSignup } from "@/api-client";
+import { EmailCode } from "@/components/auth/EmailCode";
 
 export default function GemDetail() {
   const { id } = useParams();
@@ -38,7 +39,8 @@ export default function GemDetail() {
   const [signupForm, setSignupForm] = useState({ name: "", email: "", username: "", password: "" });
 
   const loginMutation = useLogin();
-  const registerMutation = useSignup();
+  const [code, setCode] = useState("");
+  const registerMutation = useSignup({ mutation: { gcTime: 0 } });
 
   const handleAddToCart = () => {
     if (!isAuthenticated) {
@@ -53,6 +55,9 @@ export default function GemDetail() {
 
   const handleAuthSuccess = (token: string, user: any) => {
     login(token, user);
+    setCode("");
+    setSignupForm({ name: "", email: "", username: "", password: "" });
+    setLoginForm({ username: "", password: "" });
     setShowAuthModal(false);
     if (pendingAddToCart && gem) {
       addItem(gem, quantity);
@@ -71,7 +76,12 @@ export default function GemDetail() {
 
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault();
-    registerMutation.mutate({ data: signupForm }, {
+    if (Array.from(signupForm.password).length < 12 || !signupForm.password.trim() ||
+        new TextEncoder().encode(signupForm.password).length > 72) {
+      toast({ title: "Use at least 12 characters and at most 72 bytes for your password.", variant: "destructive" });
+      return;
+    }
+    registerMutation.mutate({ data: { ...signupForm, code } }, {
       onSuccess: (data: any) => handleAuthSuccess(data.token, data.user),
       onError: (err: any) => toast({ title: "Sign up failed", description: err.message, variant: "destructive" }),
     });
@@ -275,7 +285,7 @@ export default function GemDetail() {
       </div>
 
       <Dialog open={showAuthModal} onOpenChange={setShowAuthModal}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md max-h-[90dvh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-serif text-2xl">Sign in to Continue</DialogTitle>
             <p className="text-sm text-muted-foreground">Please log in or create an account to add items to your cart.</p>
@@ -309,7 +319,7 @@ export default function GemDetail() {
                 </div>
                 <div className="space-y-2">
                   <Label>Email</Label>
-                  <Input type="email" required value={signupForm.email} onChange={e => setSignupForm(f => ({ ...f, email: e.target.value }))} />
+                  <Input type="email" required value={signupForm.email} onChange={e => { setCode(""); setSignupForm(f => ({ ...f, email: e.target.value })); }} />
                 </div>
                 <div className="space-y-2">
                   <Label>Username</Label>
@@ -319,7 +329,8 @@ export default function GemDetail() {
                   <Label>Password</Label>
                   <Input type="password" required value={signupForm.password} onChange={e => setSignupForm(f => ({ ...f, password: e.target.value }))} />
                 </div>
-                <Button type="submit" className="w-full" disabled={registerMutation.isPending}>
+                <EmailCode email={signupForm.email} purpose="signup" code={code} setCode={setCode} />
+                <Button type="submit" className="w-full" disabled={registerMutation.isPending || !/^\d{8}$/.test(code)}>
                   {registerMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   Create Account &amp; Add to Cart
                 </Button>
