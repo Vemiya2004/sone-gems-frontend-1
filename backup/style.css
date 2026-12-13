@@ -1,0 +1,12 @@
+body { margin:0 auto; max-width:44rem; padding:0 6vw; background:#faf9f5; color:#213b34; font:1.03rem/1.7 system-ui,sans-serif }
+header,footer { padding:1.5rem 0; border-bottom:1px solid #ccd6cd }
+header a { font:bold 1.6rem Georgia,serif; text-decoration:none }
+main { padding:clamp(2rem,6vw,4rem) 0 }
+h1 { font:normal clamp(2.3rem,6vw,3.6rem)/1.08 Georgia,serif; margin:0; letter-spacing:-.035em }
+.lead { font-size:1.2rem; color:#51675f }
+h2 { font-size:1.2rem; margin:2rem 0 .3rem }
+p { margin:.6rem 0 1rem }
+a,h1 { color:#00553d }
+a { text-underline-offset:.2em; overflow-wrap:anywhere }
+.link { display:inline-block; margin-top:1rem; font-weight:600 }
+footer { border-top:1px solid #ccd6cd; border-bottom:0; font-size:.9rem }

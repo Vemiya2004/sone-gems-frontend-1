@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backup privacy policy | Sone Gems</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header><a href="/">Sone Gems</a></header>
+<main><h1>Backup privacy policy</h1>
+<p class="lead">This policy covers the Sone Gems Backup System, an internal recovery tool operated by Sone Gems.</p>
+<h2>Google Drive access</h2>
+<p>The administrator grants the Google Drive <code>drive.file</code> permission. The tool creates a folder and uploads encrypted store database archives. It reads file and folder metadata, including identifiers, names, timestamps, sizes, checksums and trash status, to verify uploads and manage retention. It does not scan unrelated Drive files.</p>
+<h2>Storage and use</h2>
+<p>Backups may contain account, order and contact records. The tool processes database data temporarily on GitHub Actions runners and encrypts archives before uploading them to Google Drive. During setup, the administrator saves credentials locally. The scheduled job uses GitHub Actions secrets to store OAuth credentials, the folder identifier and encryption key. Access tokens are used during the job.</p>
+<p>Google provides authorization and Drive storage. GitHub processes data to run the backup workflow. Sone Gems uses Google data only for backup and recovery operations and does not sell it or use it for advertising.</p>
+<h2>Retention and control</h2>
+<p>After verifying a new upload, the tool moves its tagged archives older than 30 days in the configured folder to Drive Trash. Files may remain longer if a job fails or the folder changes. Trashed files remain until permanently deleted.</p>
+<p>The administrator can <a href="https://myaccount.google.com/connections">revoke Google access</a>, remove stored credentials and delete archives from Drive and Trash. Revoking access stops future authorized uploads but does not erase existing files. Contact Sone Gems below for privacy or deletion requests.</p>
+<a class="link" href="./">About Sone Gems Backup System &rarr;</a></main>
+<footer>Contact Sone Gems &middot; <a href="mailto:sonezbusiness@gmail.com">sonezbusiness@gmail.com</a></footer>
+</body></html>
