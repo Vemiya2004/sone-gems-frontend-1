@@ -10,9 +10,9 @@ import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Profile() {
-  const { user, login } = useAuth();
+  const { user, login, logout, token } = useAuth();
   const { toast } = useToast();
-  const updateUserMutation = useUpdateUser();
+  const updateUserMutation = useUpdateUser({mutation:{gcTime:0}});
   
   const [formData, setFormData] = useState({
     name: "",
@@ -20,6 +20,10 @@ export default function Profile() {
     username: ""
   });
 
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [repeatPassword, setRepeatPassword] = useState("");
+  const changingEmail = !!user && formData.email.trim().toLowerCase() !== user.email?.toLowerCase();
   const initializedRef = useRef(false);
 
   useEffect(() => {
@@ -39,16 +43,33 @@ export default function Profile() {
       toast({ title: "Please sign in again", description: "Your profile could not be loaded.", variant: "destructive" });
       return;
     }
-    updateUserMutation.mutate({ id: user.id, data: formData }, {
+    if (newPassword !== repeatPassword) {
+      toast({title:"Passwords don't match", variant:"destructive"}); return;
+    }
+    if (newPassword && (Array.from(newPassword).length < 12 || !newPassword.trim() ||
+        new TextEncoder().encode(newPassword).length > 72)) {
+      toast({title:"Use at least 12 characters and at most 72 UTF-8 bytes.",variant:"destructive"}); return;
+    }
+    const data = {name:formData.name, username:formData.username,
+      ...(changingEmail ? {email:formData.email.trim()} : {}),
+      ...(newPassword ? {password:newPassword} : {}),
+      ...(changingEmail || newPassword ? {currentPassword} : {})};
+    updateUserMutation.mutate({ id: user.id, data }, {
       onSuccess: (updatedUser) => {
-        // Need to preserve token, update user
-        const token = localStorage.getItem("wg_token");
-        if (token) {
-          login(token, updatedUser);
+        if (!token || token !== localStorage.getItem("wg_token") || updatedUser.id !== user.id) return;
+        if (changingEmail || newPassword) {
+          setCurrentPassword("");
+          logout();
+          window.location.replace("/auth");
+          return;
         }
+        setFormData({name:updatedUser.name, username:updatedUser.username, email:updatedUser.email});
+        login(token, updatedUser);
         toast({ title: "Profile updated", description: "Your details have been saved successfully." });
       },
+      onSettled: () => updateUserMutation.reset(),
       onError: (err) => {
+        setCurrentPassword("");
         toast({ title: "Update failed", description: err.message, variant: "destructive" });
       }
     });
@@ -62,7 +83,8 @@ export default function Profile() {
           <CardDescription>Update your account details and contact information.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6 max-w-xl">
+          <form onSubmit={handleSubmit} className="max-w-xl">
+            <fieldset className="space-y-6" disabled={updateUserMutation.isPending}>
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
               <Input 
@@ -78,10 +100,12 @@ export default function Profile() {
               <Input 
                 id="email" 
                 type="email" 
+                readOnly={!!user?.googleId}
                 value={formData.email}
                 onChange={e => setFormData(f => ({ ...f, email: e.target.value }))}
                 required
               />
+              {user?.googleId && <p className="text-sm text-muted-foreground">Your email is linked to Google.</p>}
             </div>
             
             <div className="space-y-2">
@@ -94,12 +118,30 @@ export default function Profile() {
               />
             </div>
             
+            {(!user?.googleId || user.hasPassword) && <div className="space-y-3 border-t pt-4">
+              <Label htmlFor="newPassword">New password (optional)</Label>
+              <Input id="newPassword" autoComplete="new-password" type="password"
+                value={newPassword} onChange={e => {setNewPassword(e.target.value); if (!e.target.value) setRepeatPassword("");}} />
+              <p className="text-sm text-muted-foreground">Leave blank to keep your password. Use at least 12 characters and at most 72 UTF-8 bytes.</p>
+              {newPassword && <>
+                <Label htmlFor="repeatPassword">Confirm new password</Label>
+                <Input id="repeatPassword" autoComplete="new-password" type="password" required
+                  value={repeatPassword} onChange={e => setRepeatPassword(e.target.value)} />
+              </>}
+              {(changingEmail || newPassword) && <>
+                <Label htmlFor="currentPassword">Current password</Label>
+                <Input id="currentPassword" type="password" autoComplete="current-password" required
+                  value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
+                <p className="text-sm text-muted-foreground">Changing your password or email signs you out on all devices.</p>
+              </>}
+            </div>}
             <div className="pt-4 border-t border-border">
               <Button type="submit" disabled={updateUserMutation.isPending}>
                 {updateUserMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Changes
               </Button>
             </div>
+            </fieldset>
           </form>
         </CardContent>
       </Card>

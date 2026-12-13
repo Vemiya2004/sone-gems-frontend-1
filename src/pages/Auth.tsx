@@ -44,6 +44,11 @@ export default function Auth() {
       toast({ title: "Passwords don't match", variant: "destructive" });
       return;
     }
+    if (Array.from(signupForm.password).length < 12 || !signupForm.password.trim() ||
+        new TextEncoder().encode(signupForm.password).length > 72) {
+      toast({title:"Use at least 12 characters and at most 72 UTF-8 bytes.",variant:"destructive"});
+      return;
+    }
     const { confirmPassword, ...data } = signupForm;
     signupMutation.mutate({ data }, {
       onSuccess: (res) => {
@@ -104,7 +109,7 @@ export default function Auth() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="password">Password</Label>
-                    <a href="#" className="text-xs text-primary hover:underline">Forgot password?</a>
+                    <a href="/contact" className="text-xs text-primary hover:underline">Contact support</a>
                   </div>
                   <Input 
                     id="password" 
@@ -135,7 +140,10 @@ export default function Auth() {
                 <div className="space-y-2">
                   <Label htmlFor="signup-username">Username</Label>
                   <Input 
-                    id="signup-username" 
+                    id="signup-username"
+                    maxLength={80}
+                    pattern="[^@]+"
+                    title="Choose a username without @"
                     required 
                     value={signupForm.username}
                     onChange={(e) => setSignupForm(prev => ({ ...prev, username: e.target.value }))}
@@ -173,6 +181,7 @@ export default function Auth() {
                     />
                   </div>
                 </div>
+                <p className="text-sm text-muted-foreground">Use at least 12 characters. Maximum 72 UTF-8 bytes.</p>
                 <Button type="submit" className="w-full h-11" disabled={signupMutation.isPending}>
                   {signupMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                   Create Account

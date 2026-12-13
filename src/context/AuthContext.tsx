@@ -18,6 +18,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 function sanitizeUser(u: User | null): User | null {
   if (!u) return null;
+  if (u.role === UserRole.customer) return u;
   const name = u.name ? u.name.replace(/wijaya\s*gems/gi, "Sone Gems") : u.name;
   const email =
     u.email && /wijayagems/i.test(u.email) ? "admin@sonegems.store" : u.email;

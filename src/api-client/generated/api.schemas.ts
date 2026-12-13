@@ -42,6 +42,7 @@ export interface User {
   role: UserRole;
   /** @nullable */
   googleId?: string | null;
+  hasPassword?: boolean;
   createdAt?: string;
 }
 
@@ -51,6 +52,8 @@ export interface AuthResponse {
 }
 
 export interface UserUpdate {
+  password?: string;
+  currentPassword?: string;
   name?: string;
   email?: string;
   username?: string;
