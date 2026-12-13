@@ -10,6 +10,7 @@ export interface HealthStatus {
 }
 
 export interface SignupInput {
+  code?: string;
   name: string;
   email: string;
   username: string;
@@ -43,6 +44,7 @@ export interface User {
   /** @nullable */
   googleId?: string | null;
   hasPassword?: boolean;
+  emailVerified?: boolean;
   createdAt?: string;
 }
 
@@ -52,6 +54,7 @@ export interface AuthResponse {
 }
 
 export interface UserUpdate {
+  code?: string;
   password?: string;
   currentPassword?: string;
   name?: string;

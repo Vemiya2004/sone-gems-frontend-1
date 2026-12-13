@@ -1,3 +1,4 @@
+import { EmailCode } from "@/components/auth/EmailCode";
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useUpdateUser } from "@/api-client";
@@ -20,6 +21,8 @@ export default function Profile() {
     username: ""
   });
 
+  const [code,setCode]=useState("");
+  const [verifying,setVerifying]=useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [repeatPassword, setRepeatPassword] = useState("");
@@ -52,6 +55,7 @@ export default function Profile() {
     }
     const data = {name:formData.name, username:formData.username,
       ...(changingEmail ? {email:formData.email.trim()} : {}),
+      ...(changingEmail || verifying ? {code} : {}),
       ...(newPassword ? {password:newPassword} : {}),
       ...(changingEmail || newPassword ? {currentPassword} : {})};
     updateUserMutation.mutate({ id: user.id, data }, {
@@ -63,6 +67,7 @@ export default function Profile() {
           window.location.replace("/auth");
           return;
         }
+        setVerifying(false);setCode("");
         setFormData({name:updatedUser.name, username:updatedUser.username, email:updatedUser.email});
         login(token, updatedUser);
         toast({ title: "Profile updated", description: "Your details have been saved successfully." });
@@ -100,11 +105,17 @@ export default function Profile() {
               <Input 
                 id="email" 
                 type="email" 
-                readOnly={!!user?.googleId}
+                readOnly={!!user?.googleId || user?.role !== "customer"}
                 value={formData.email}
-                onChange={e => setFormData(f => ({ ...f, email: e.target.value }))}
+                onChange={e => {setCode("");setVerifying(false);setFormData(f => ({ ...f, email: e.target.value }))}}
                 required
               />
+              {user?.role==="customer" && !changingEmail && !user.googleId &&
+                (user.emailVerified ? <p className="text-sm text-muted-foreground">Email verified</p> :
+                  <Button type="button" size="sm" variant="outline" onClick={()=>{setVerifying(!verifying);setCode("")}}>
+                    {verifying?"Cancel verification":"Verify email"}
+                  </Button>)}
+              {(changingEmail || verifying) && <EmailCode email={formData.email} purpose="profile" code={code} setCode={setCode}/>}
               {user?.googleId && <p className="text-sm text-muted-foreground">Your email is linked to Google.</p>}
             </div>
             

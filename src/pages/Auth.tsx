@@ -1,3 +1,4 @@
+import { EmailCode, ForgotPassword } from "@/components/auth/EmailCode";
 import React, { useState } from "react";
 import { useLocation } from "wouter";
 import { useLogin, useSignup, useGoogleAuth } from "@/api-client";
@@ -17,8 +18,10 @@ export default function Auth() {
   const { login: setAuth } = useAuth();
   const { toast } = useToast();
   
+  const [forgot,setForgot]=useState(false);
+  const [code,setCode]=useState("");
   const loginMutation = useLogin();
-  const signupMutation = useSignup();
+  const signupMutation = useSignup({mutation:{gcTime:0}});
   const googleAuthMutation = useGoogleAuth();
 
   const [loginForm, setLoginForm] = useState({ username: "", password: "" });
@@ -50,13 +53,15 @@ export default function Auth() {
       return;
     }
     const { confirmPassword, ...data } = signupForm;
-    signupMutation.mutate({ data }, {
+    signupMutation.mutate({ data: {...data,code} }, {
+      onSettled: () => signupMutation.reset(),
       onSuccess: (res) => {
         setAuth(res.token, res.user);
         toast({ title: "Account created!", description: "Welcome to Sone Gems." });
         setLocation("/profile");
       },
       onError: (err) => {
+        setCode("");
         toast({ title: "Signup failed", description: err.message || "Could not create account", variant: "destructive" });
       }
     });
@@ -88,6 +93,7 @@ export default function Auth() {
           <CardDescription>Enter your details to access your account</CardDescription>
         </CardHeader>
         <CardContent>
+          {forgot ? <ForgotPassword back={()=>setForgot(false)} /> : <>
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-6">
               <TabsTrigger value="login">Login</TabsTrigger>
@@ -109,7 +115,7 @@ export default function Auth() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="password">Password</Label>
-                    <a href="/contact" className="text-xs text-primary hover:underline">Contact support</a>
+                    <button type="button" className="text-xs text-primary hover:underline" onClick={()=>{setLoginForm({username:"",password:""});setForgot(true)}}>Forgot password?</button>
                   </div>
                   <Input 
                     id="password" 
@@ -156,9 +162,10 @@ export default function Auth() {
                     type="email" 
                     required 
                     value={signupForm.email}
-                    onChange={(e) => setSignupForm(prev => ({ ...prev, email: e.target.value }))}
+                    onChange={(e) => {setCode("");setSignupForm(prev => ({ ...prev, email: e.target.value }))}}
                   />
                 </div>
+                <EmailCode email={signupForm.email} purpose="signup" code={code} setCode={setCode}/>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
@@ -208,6 +215,7 @@ export default function Auth() {
               />
             </div>
           </div>
+          </>}
         </CardContent>
       </Card>
     </div>
