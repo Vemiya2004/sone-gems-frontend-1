@@ -1,3 +1,4 @@
+import { TurnstilePrompt } from "@/components/auth/TurnstilePrompt";
 import { FactorPrompt } from "@/components/auth/FactorPrompt";
 import React from "react";
 import { Switch, Route } from "wouter";
@@ -180,6 +181,7 @@ function App() {
                 <Router />
                 <Toaster />
                 <FactorPrompt />
+                <TurnstilePrompt />
               </TooltipProvider>
             </CartProvider>
           </AuthProvider>
