@@ -92,6 +92,12 @@ export default function Checkout() {
       }
     }
 
+    // Never reserve stock while the payment library is still unavailable.
+    if (paymentMethod === "card" && typeof (window as any).payhere?.startPayment !== "function") {
+      toast({ title: "Payment service is not ready", description: "Please wait a moment and try again. No order was placed.", variant: "destructive" });
+      return;
+    }
+
     const shippingDetails = {
       fullName: details.fullName,
       email: details.email,

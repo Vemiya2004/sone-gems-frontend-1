@@ -159,8 +159,15 @@ export default function GemsList() {
     setSelectedShapes([]);
   }, [location, queryString]);
 
+  // Sapphire menu links use color keys for catalog subcategories, not shade descriptions.
+  const sapphireKey = selectedSapphireColor.trim().toLowerCase();
+  const sapphireCategory = category.toLowerCase() === "sapphire" &&
+    ["blue", "green", "yellow", "pink", "teal", "white", "star", "padparadscha"].includes(sapphireKey)
+    ? sapphireKey[0].toUpperCase() + sapphireKey.slice(1) + " Sapphire"
+    : "";
+
   const { data, isLoading } = useListGems({
-    category: category || undefined,
+    category: sapphireCategory || category || undefined,
     search: search || undefined,
     sortBy: sortBy !== "newest" ? sortBy : undefined,
     page: 1,
@@ -169,7 +176,12 @@ export default function GemsList() {
 
   const { data: categories } = useGetGemCategories();
 
-  const allLoadedGems = data?.gems || [];
+  const allLoadedGems = useMemo(() => {
+    const gems = data?.gems || [];
+    return sapphireCategory
+      ? gems.filter(g => g.category?.trim().toLowerCase() === sapphireCategory.toLowerCase())
+      : gems;
+  }, [data, sapphireCategory]);
 
   // Derive available colour & shape facet counts from loaded gems
   const colorFacets = useMemo(() => {
@@ -200,7 +212,7 @@ export default function GemsList() {
         return false;
       }
 
-      if (selectedSapphireColor) {
+      if (selectedSapphireColor && !sapphireCategory) {
         const key = selectedSapphireColor.toLowerCase();
         const matchesColorField = (g.colour || "").toLowerCase().includes(key);
         const matchesName = (g.name || "").toLowerCase().includes(key);
@@ -230,6 +242,7 @@ export default function GemsList() {
     });
   }, [
     allLoadedGems,
+    sapphireCategory,
     saleOnly,
     selectedSapphireColor,
     selectedColors,
@@ -557,6 +570,9 @@ export default function GemsList() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>
+                {category && !categories?.some(cat => cat.name === category) && (
+                  <SelectItem value={category}>{category}</SelectItem>
+                )}
                 {Array.isArray(categories) &&
                   categories.map((cat) => (
                     <SelectItem key={cat.name} value={cat.name}>
