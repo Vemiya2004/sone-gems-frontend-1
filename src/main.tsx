@@ -5,7 +5,12 @@ import { setAuthTokenGetter, setBaseUrl } from "./api-client/custom-fetch";
 
 const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
 setBaseUrl(baseUrl);
-setAuthTokenGetter(() => localStorage.getItem("wg_token"));
+// Retire the legacy bearer session on first load after the cookie migration.
+localStorage.removeItem("wg_token");
+if (!localStorage.getItem("wg_session")?.startsWith("web.")) {
+  for (const key of ["wg_session", "wg_user", "wg_permissions"]) localStorage.removeItem(key);
+}
+setAuthTokenGetter(() => localStorage.getItem("wg_session"));
 
 // GitHub Pages serves directory entry points with a trailing slash.
 if (/^\/admin(?:\/[^/]+)?\/$/.test(location.pathname)) {

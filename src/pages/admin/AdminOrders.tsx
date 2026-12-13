@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import React, { useState } from "react";
 import { useMarkOrderPaid, useUpdateOrder } from "@/api-client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -42,7 +43,7 @@ export default function AdminOrders() {
     refetchOnWindowFocus: true,
     queryKey: ["orders", search, statusTab, dateRange],
     queryFn: async () => {
-      const token = localStorage.getItem("wg_token") || "";
+      const token = localStorage.getItem("wg_session") || "";
       const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       const params = new URLSearchParams();
       if (search) params.append("search", search);
@@ -50,8 +51,8 @@ export default function AdminOrders() {
       if (dateRange?.from) params.append("startDate", dateRange.from.toISOString());
       if (dateRange?.to) params.append("endDate", dateRange.to.toISOString());
       
-      const res = await fetch(`${baseUrl}/api/orders?${params.toString()}`, {
-        headers: { Authorization: `Bearer ${token}` }
+      const res = await sessionFetch(`${baseUrl}/api/orders?${params.toString()}`, {
+        headers: { "X-Sone-Session": `${token}` }
       });
       if (!res.ok) throw new Error("Failed to load orders");
       return res.json();
@@ -65,10 +66,10 @@ export default function AdminOrders() {
   const markReadMutation = useMutation({
     mutationFn: async (id: string) => {
       const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
-      const token = localStorage.getItem("wg_token") || "";
-      const res = await fetch(`${baseUrl}/api/orders/${id}/read`, { 
+      const token = localStorage.getItem("wg_session") || "";
+      const res = await sessionFetch(`${baseUrl}/api/orders/${id}/read`, {
         method: "PATCH", 
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` } 
+        headers: { "Content-Type": "application/json", "X-Sone-Session": `${token}` }
       });
       if (!res.ok) throw new Error("Failed to mark read");
       return res.json();

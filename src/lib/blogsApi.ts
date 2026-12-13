@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import { checkImages, uploadError } from "./imageUpload";
 import { customFetch } from "@/api-client/custom-fetch";
 
@@ -62,14 +63,14 @@ export async function deleteBlogPost(id: string): Promise<void> {
 }
 
 export async function uploadBlogImages(files: File[]): Promise<string[]> {
-  const token = localStorage.getItem("wg_token") || "";
+  const token = localStorage.getItem("wg_session") || "";
   await checkImages(files);
   const formData = new FormData();
   files.forEach((file) => formData.append("files", file));
 
-  const res = await fetch(`${getApiBaseUrl()}/api/upload/image`, {
+  const res = await sessionFetch(`${getApiBaseUrl()}/api/upload/image`, {
     method: "POST",
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    headers: token ? { "X-Sone-Session": `${token}` } : {},
     body: formData,
   });
 

@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { DateRange } from "react-day-picker";
@@ -18,13 +19,13 @@ export default function AdminRevenue() {
     refetchOnWindowFocus: true,
     queryKey: ["revenue", period, dateRange],
     queryFn: async () => {
-      const token = localStorage.getItem("wg_token") || "";
+      const token = localStorage.getItem("wg_session") || "";
       const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       let url = `${baseUrl}/api/revenue?period=${period}`;
       if (dateRange?.from && dateRange?.to) {
         url += `&startDate=${dateRange.from.toISOString()}&endDate=${dateRange.to.toISOString()}`;
       }
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await sessionFetch(url, { headers: { "X-Sone-Session": `${token}` } });
       if (!res.ok) throw new Error("Failed to load revenue stats");
       return res.json();
     }

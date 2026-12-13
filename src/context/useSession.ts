@@ -27,7 +27,7 @@ export function useSession(token: string | null, replace: (token: string) => voi
     let closed = false;
     let retryAt = 0;
     let trailing: number | undefined;
-    const current = () => !closed && localStorage.getItem("wg_token") === token;
+    const current = () => !closed && localStorage.getItem("wg_session") === token;
 
     async function refresh() {
       if (!current() || busy || !active || expires >= end || Date.now() < retryAt) return;

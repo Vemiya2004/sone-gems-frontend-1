@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import React,{useEffect,useState} from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -7,9 +8,9 @@ import { useAuth } from "@/context/AuthContext";
 const base=(import.meta.env.VITE_API_URL || "https://api.sonegems.store").replace(/\/$/,"");
 
 async function post(path:string, data:object, token?:string|null) {
-  const response=await fetch(base+"/api/"+path,{
+  const response=await sessionFetch(base+"/api/"+path,{
     method:"POST",cache:"no-store",redirect:"error",
-    headers:{"Content-Type":"application/json",...(token ? {Authorization:"Bearer "+token}:{})},
+    headers:{"Content-Type":"application/json",...(token ? {"X-Sone-Session":""+token}:{})},
     body:JSON.stringify(data),
   });
   if(!response.ok) {

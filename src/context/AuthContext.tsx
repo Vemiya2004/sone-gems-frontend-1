@@ -1,3 +1,4 @@
+import { closeSession } from "@/lib/sessionFetch";
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { User, UserRole } from "@/api-client";
 import { useSession } from "./useSession";
@@ -32,7 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const [token, setToken] = useState<string | null>(() => {
-    return localStorage.getItem("wg_token");
+    return localStorage.getItem("wg_session");
   });
 
   const [permissions, setPermissions] = useState<string[]>(() => {
@@ -41,28 +42,31 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   });
 
   const login = (newToken: string, newUser: User) => {
+    if (!newToken.startsWith("web.")) throw new Error("Please reload to sign in.");
     const cleanUser = sanitizeUser(newUser) as User;
     setToken(newToken);
     setUser(cleanUser);
     const perms = (cleanUser as any)?.permissions || [];
     setPermissions(perms);
-    localStorage.setItem("wg_token", newToken);
+    localStorage.setItem("wg_session", newToken);
     localStorage.setItem("wg_user", JSON.stringify(cleanUser));
     localStorage.setItem("wg_permissions", JSON.stringify(perms));
   };
 
   const logout = useCallback(() => {
+    const marker = localStorage.getItem("wg_session");
+    if (marker) closeSession(marker);
     queryClient.clear();
     setToken(null);
     setUser(null);
     setPermissions([]);
-    localStorage.removeItem("wg_token");
+    localStorage.removeItem("wg_session");
     localStorage.removeItem("wg_user");
     localStorage.removeItem("wg_permissions");
   }, []);
 
   const replaceToken = useCallback((next: string) => {
-    localStorage.setItem("wg_token", next);
+    localStorage.setItem("wg_session", next);
     setToken(next);
   }, []);
   const expire = useCallback(() => {
@@ -73,8 +77,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const sync = (event: StorageEvent) => {
-      if (event.key !== "wg_token" && event.key !== null) return;
-      const next = localStorage.getItem("wg_token");
+      if (event.key !== "wg_session" && event.key !== null) return;
+      const next = localStorage.getItem("wg_session");
       const saved = localStorage.getItem("wg_user");
       const updated = saved ? sanitizeUser(JSON.parse(saved)) : null;
       if (!next || !updated || updated.id !== user?.id || updated.role !== user?.role) {

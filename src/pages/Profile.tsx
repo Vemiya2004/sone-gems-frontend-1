@@ -60,7 +60,7 @@ export default function Profile() {
       ...(changingEmail || newPassword ? {currentPassword} : {})};
     updateUserMutation.mutate({ id: user.id, data }, {
       onSuccess: (updatedUser) => {
-        if (!token || token !== localStorage.getItem("wg_token") || updatedUser.id !== user.id) return;
+        if (!token || token !== localStorage.getItem("wg_session") || updatedUser.id !== user.id) return;
         if (changingEmail || newPassword) {
           setCurrentPassword("");
           logout();

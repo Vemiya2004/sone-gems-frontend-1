@@ -117,7 +117,7 @@ export function FactorSettings() {
       setPassword("");setCode("");setOpen(false);
       const result = await requestFactor(challenge);
       const current = JSON.parse(localStorage.getItem("wg_user") || "null");
-      if (!localStorage.getItem("wg_token") || current?.id !== user?.id || result.user.id !== user?.id) return;
+      if (!localStorage.getItem("wg_session") || current?.id !== user?.id || result.user.id !== user?.id) return;
       login(result.token,result.user);
       toast({title:"Authenticator activated"});
     } catch(err) {

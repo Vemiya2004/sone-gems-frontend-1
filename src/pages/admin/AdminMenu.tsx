@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import { imageTypes, checkImages, uploadError } from "@/lib/imageUpload";
 import React, { useState, useRef } from "react";
 import {
@@ -90,9 +91,9 @@ async function uploadImage(file: File, token: string): Promise<string> {
   const formData = new FormData();
   formData.append("files", file);
   const base = getApiBase();
-  const res = await fetch(`${base}/api/upload/image`, {
+  const res = await sessionFetch(`${base}/api/upload/image`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
+    headers: { "X-Sone-Session": `${token}` },
     body: formData,
   });
   if (!res.ok) throw await uploadError(res);
@@ -101,7 +102,7 @@ async function uploadImage(file: File, token: string): Promise<string> {
 }
 
 function getToken() {
-  return localStorage.getItem("wg_token") || "";
+  return localStorage.getItem("wg_session") || "";
 }
 
 export default function AdminMenu() {
@@ -115,8 +116,8 @@ export default function AdminMenu() {
     queryFn: async () => {
       const token = getToken();
       const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
-      const res = await fetch(`${baseUrl}/api/banners/all`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      const res = await sessionFetch(`${baseUrl}/api/banners/all`, {
+        headers: token ? { "X-Sone-Session": `${token}` } : {},
       });
       if (!res.ok) return [];
       return res.json();

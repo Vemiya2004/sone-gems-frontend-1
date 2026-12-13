@@ -1,0 +1,33 @@
+{
+  "description": "Sone Gems storefront security headers",
+  "expression": "(http.host in {\"sonegems.store\" \"www.sonegems.store\"})",
+  "action": "rewrite",
+  "action_parameters": {
+    "headers": {
+      "x-frame-options": {
+        "operation": "set",
+        "value": "DENY"
+      },
+      "x-content-type-options": {
+        "operation": "set",
+        "value": "nosniff"
+      },
+      "referrer-policy": {
+        "operation": "set",
+        "value": "strict-origin-when-cross-origin"
+      },
+      "permissions-policy": {
+        "operation": "set",
+        "value": "camera=(), microphone=(), geolocation=(self)"
+      },
+      "content-security-policy": {
+        "operation": "set",
+        "value": "frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+      },
+      "cross-origin-opener-policy": {
+        "operation": "set",
+        "value": "same-origin-allow-popups"
+      }
+    }
+  }
+}

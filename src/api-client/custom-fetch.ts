@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import { requestFactor } from "../lib/factorPrompt";
 export type CustomFetchOptions = RequestInit & {
   responseType?: "json" | "text" | "blob" | "auto";
@@ -33,7 +34,7 @@ export function setBaseUrl(url: string | null): void {
 /**
  * Register a getter that supplies a bearer auth token.  Before every fetch
  * the getter is invoked; when it returns a non-null string, an
- * `Authorization: Bearer <token>` header is attached to the request.
+ * `"X-Sone-Session": <token>` header is attached to the request.
  *
  * Useful for Expo bundles making token-gated API calls.
  * Pass `null` to clear the getter.
@@ -350,18 +351,18 @@ export async function customFetch<T = unknown>(
     headers.set("accept", DEFAULT_JSON_ACCEPT);
   }
 
-  // Attach bearer token when an auth getter is configured and no
-  // Authorization header has been explicitly provided.
-  if (_authTokenGetter && !headers.has("authorization")) {
+  // Attach the session marker when an auth getter is configured and no
+  // session header has been explicitly provided.
+  if (_authTokenGetter && !headers.has("X-Sone-Session")) {
     const token = await _authTokenGetter();
     if (token) {
-      headers.set("authorization", `Bearer ${token}`);
+      headers.set("X-Sone-Session", `${token}`);
     }
   }
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  const response = await sessionFetch(input, { ...init, method, headers });
 
   if (response.status === 428 && method === "POST" &&
       /\/api\/auth\/(admin-login|login|google)$/.test(requestInfo.url)) {
@@ -369,9 +370,9 @@ export async function customFetch<T = unknown>(
   }
   if (!response.ok) {
     if (response.status === 401 && (method === "GET" || /\/api\/auth\/session$/.test(requestInfo.url))) {
-      const token = localStorage.getItem("wg_token");
+      const token = localStorage.getItem("wg_session");
       // A late response from an older session must not log out a new one.
-      if (token && headers.get("authorization") === "Bearer " + token) {
+      if (token && headers.get("X-Sone-Session") === token) {
         window.dispatchEvent(new Event("session-expired"));
       }
     }

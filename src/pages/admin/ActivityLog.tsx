@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -18,9 +19,9 @@ export function ActivityLog() {
     staleTime: 0, gcTime: 0, retry: false,
     queryFn: async ({signal}): Promise<{ entries: Entry[]; next: string | null }> => {
       const base = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
-      const response = await fetch(base + "/api/admin/activity" + (cursor ? "?before=" + cursor : ""), {
+      const response = await sessionFetch(base + "/api/admin/activity" + (cursor ? "?before=" + cursor : ""), {
         signal, cache: "no-store",
-        headers: {Authorization: "Bearer " + (localStorage.getItem("wg_token") || "")},
+        headers: {"X-Sone-Session": (localStorage.getItem("wg_session") || "")},
       });
       if (!response.ok) throw new Error("Activity unavailable");
       return response.json();

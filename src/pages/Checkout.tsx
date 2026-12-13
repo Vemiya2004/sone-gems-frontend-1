@@ -1,3 +1,4 @@
+import { sessionFetch } from "@/lib/sessionFetch";
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { DeliveryLocationPicker, isValidCoordinates } from "@/components/DeliveryLocationPicker";
@@ -156,11 +157,11 @@ export default function Checkout() {
       toast({ title: "Initiating Payment...", description: "Connecting to PayHere secure gateway." });
       
       const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
-      const res = await fetch(`${baseUrl}/api/payment/initiate`, {
+      const res = await sessionFetch(`${baseUrl}/api/payment/initiate`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${localStorage.getItem("wg_token")}`
+          "X-Sone-Session": `${localStorage.getItem("wg_session")}`
         },
         body: JSON.stringify({
           orderId: order.orderId,
@@ -187,8 +188,8 @@ export default function Checkout() {
         let attempts = 0;
         const checkPayment = async () => {
           try {
-            const res = await fetch(`${baseUrl}/api/orders/${order.id}`, {
-              headers: { "Authorization": `Bearer ${localStorage.getItem("wg_token")}` }
+            const res = await sessionFetch(`${baseUrl}/api/orders/${order.id}`, {
+              headers: { "X-Sone-Session": `${localStorage.getItem("wg_session")}` }
             });
             if (!res.ok) throw new Error("Order status unavailable");
             const dbOrder = await res.json();
