@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import React, { useState } from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { useGetGem, useGetRelatedGems, useLogin } from "@/api-client";
@@ -303,7 +304,7 @@ export default function GemDetail() {
                 </div>
                 <div className="space-y-2">
                   <Label>Password</Label>
-                  <Input type="password" required value={loginForm.password} onChange={e => setLoginForm(f => ({ ...f, password: e.target.value }))} />
+                  <PasswordInput required value={loginForm.password} onChange={e => setLoginForm(f => ({ ...f, password: e.target.value }))} />
                 </div>
                 <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
                   {loginMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
@@ -327,7 +328,7 @@ export default function GemDetail() {
                 </div>
                 <div className="space-y-2">
                   <Label>Password</Label>
-                  <Input type="password" required value={signupForm.password} onChange={e => setSignupForm(f => ({ ...f, password: e.target.value }))} />
+                  <PasswordInput required value={signupForm.password} onChange={e => setSignupForm(f => ({ ...f, password: e.target.value }))} />
                 </div>
                 <EmailCode email={signupForm.email} purpose="signup" code={code} setCode={setCode} />
                 <Button type="submit" className="w-full" disabled={registerMutation.isPending || !/^\d{8}$/.test(code)}>

@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import { EmailCode } from "@/components/auth/EmailCode";
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/context/AuthContext";
@@ -131,17 +132,17 @@ export default function Profile() {
             
             {(!user?.googleId || user.hasPassword) && <div className="space-y-3 border-t pt-4">
               <Label htmlFor="newPassword">New password (optional)</Label>
-              <Input id="newPassword" autoComplete="new-password" type="password"
+              <PasswordInput id="newPassword" autoComplete="new-password"
                 value={newPassword} onChange={e => {setNewPassword(e.target.value); if (!e.target.value) setRepeatPassword("");}} />
               <p className="text-sm text-muted-foreground">Leave blank to keep your password. Use at least 12 characters and at most 72 UTF-8 bytes.</p>
               {newPassword && <>
                 <Label htmlFor="repeatPassword">Confirm new password</Label>
-                <Input id="repeatPassword" autoComplete="new-password" type="password" required
+                <PasswordInput id="repeatPassword" autoComplete="new-password" required
                   value={repeatPassword} onChange={e => setRepeatPassword(e.target.value)} />
               </>}
               {(changingEmail || newPassword) && <>
                 <Label htmlFor="currentPassword">Current password</Label>
-                <Input id="currentPassword" type="password" autoComplete="current-password" required
+                <PasswordInput id="currentPassword" autoComplete="current-password" required
                   value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} />
                 <p className="text-sm text-muted-foreground">Changing your password or email signs you out on all devices.</p>
               </>}

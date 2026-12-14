@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import { useEffect, useState, type FormEvent } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { ShieldCheck } from "lucide-react";
@@ -134,7 +135,7 @@ export function FactorSettings() {
       </Button>
     </div>
     {open && <form onSubmit={setup} className="mt-4 space-y-3 max-w-md">
-      <Input type="password" autoComplete="current-password" className="bg-slate-950" required aria-label="Current password" placeholder="Current password" value={password} onChange={e=>setPassword(e.target.value)} />
+      <PasswordInput autoComplete="current-password" className="bg-slate-950" required aria-label="Current password" placeholder="Current password" value={password} onChange={e=>setPassword(e.target.value)} />
       {enabled && <Input required className="bg-slate-950" aria-label="Current code" placeholder="Current authenticator or recovery code" value={code} onChange={e=>setCode(e.target.value)} />}
       <Button disabled={busy}>Continue</Button>
     </form>}

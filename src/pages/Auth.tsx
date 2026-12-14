@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import { EmailCode, ForgotPassword } from "@/components/auth/EmailCode";
 import React, { useState } from "react";
 import { useLocation } from "wouter";
@@ -117,9 +118,8 @@ export default function Auth() {
                     <Label htmlFor="password">Password</Label>
                     <button type="button" className="text-xs text-primary hover:underline" onClick={()=>{setLoginForm({username:"",password:""});setForgot(true)}}>Forgot password?</button>
                   </div>
-                  <Input 
+                  <PasswordInput
                     id="password" 
-                    type="password" 
                     required 
                     value={loginForm.password}
                     onChange={(e) => setLoginForm(prev => ({ ...prev, password: e.target.value }))}
@@ -169,9 +169,8 @@ export default function Auth() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
-                    <Input 
+                    <PasswordInput
                       id="signup-password" 
-                      type="password" 
                       required 
                       value={signupForm.password}
                       onChange={(e) => setSignupForm(prev => ({ ...prev, password: e.target.value }))}
@@ -179,9 +178,8 @@ export default function Auth() {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="confirmPassword">Confirm Password</Label>
-                    <Input 
+                    <PasswordInput
                       id="confirmPassword" 
-                      type="password" 
                       required 
                       value={signupForm.confirmPassword}
                       onChange={(e) => setSignupForm(prev => ({ ...prev, confirmPassword: e.target.value }))}

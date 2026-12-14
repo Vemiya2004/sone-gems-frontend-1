@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import { sessionFetch } from "@/lib/sessionFetch";
 import React,{useEffect,useState} from "react";
 import { Button } from "@/components/ui/button";
@@ -93,10 +94,10 @@ export function ForgotPassword({back}:{back:()=>void}) {
             onChange={e=>{setCode("");setEmail(e.target.value)}} /></div>
         <EmailCode email={email} purpose="reset" code={code} setCode={setCode}/>
         <div className="space-y-2"><Label htmlFor="reset-password">New password</Label>
-          <Input id="reset-password" type="password" name="password" autoComplete="new-password" required />
+          <PasswordInput id="reset-password" name="password" autoComplete="new-password" required />
           <p className="text-xs text-muted-foreground">At least 12 characters, up to 72 UTF-8 bytes.</p></div>
         <div className="space-y-2"><Label htmlFor="reset-repeat">Confirm new password</Label>
-          <Input id="reset-repeat" type="password" name="repeat" autoComplete="new-password" required /></div>
+          <PasswordInput id="reset-repeat" name="repeat" autoComplete="new-password" required /></div>
         {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
         <Button type="submit" className="w-full">{busy?"Resetting...":"Reset password"}</Button>
       </fieldset>

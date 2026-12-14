@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import { useAuth } from "@/context/AuthContext";
 import React, { useState } from "react";
 import { useListStaff, useCreateStaff, useUpdateStaff, useDeleteStaff } from "@/api-client";
@@ -234,7 +235,7 @@ export default function AdminStaff() {
                 Password{" "}
                 {editingId && <span className="text-slate-500 text-xs">(leave blank to keep unchanged)</span>}
               </Label>
-              <Input type="password" required={!editingId} value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} className="bg-slate-950 border-slate-800" />
+              <PasswordInput required={!editingId} value={form.password} onChange={e => setForm(f => ({ ...f, password: e.target.value }))} className="bg-slate-950 border-slate-800" />
             </div>
             <div className="space-y-2">
               <Label>Role</Label>

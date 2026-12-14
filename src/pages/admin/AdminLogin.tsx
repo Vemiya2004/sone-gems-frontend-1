@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/ui/password-input";
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAdminLogin } from "@/api-client";
@@ -61,9 +62,8 @@ export default function AdminLogin() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="password" className="text-slate-300">Password</Label>
-              <Input 
+              <PasswordInput
                 id="password" 
-                type="password" 
                 className="bg-slate-950 border-slate-800 text-slate-100 focus-visible:ring-amber-500"
                 required 
                 value={form.password}
