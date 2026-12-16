@@ -1,3 +1,4 @@
+import { getGetUserOrdersQueryKey } from "@/api-client";
 import React from "react";
 import { Link } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -14,7 +15,7 @@ export default function ProfileOrders() {
   const { user } = useAuth();
   const formatCurrency = useFormatCurrency();
   const { data: orders, isLoading } = useGetUserOrders(user?.id || "", { 
-    query: { enabled: !!user?.id } 
+    query: { queryKey: getGetUserOrdersQueryKey(user?.id || ""), enabled: !!user?.id }
   });
 
   return (

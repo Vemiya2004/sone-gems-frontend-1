@@ -1,3 +1,4 @@
+import { getGetOrderQueryKey } from "@/api-client";
 import React from "react";
 import { useParams, Link, useLocation } from "wouter";
 import { useGetOrder } from "@/api-client";
@@ -11,9 +12,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeft, Package, Truck, CreditCard, CheckCircle2 } from "lucide-react";
 
 export default function ProfileOrderDetail() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();
-  const { data: order, isLoading, error } = useGetOrder(id as string, { query: { enabled: !!id } });
+  const { data: order, isLoading, error } = useGetOrder(id as string, { query: { queryKey: getGetOrderQueryKey(id), enabled: !!id } });
   const formatCurrency = useFormatCurrency();
 
   if (isLoading) {

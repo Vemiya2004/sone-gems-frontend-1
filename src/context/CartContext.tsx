@@ -2,8 +2,10 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { Gem, OrderItem } from "@/api-client";
 import { useAuth } from "./AuthContext";
 
+type CartItem = OrderItem & { stock?: number };
+
 interface CartContextType {
-  items: OrderItem[];
+  items: CartItem[];
   addItem: (gem: Gem, quantity: number) => void;
   removeItem: (gemId: string) => void;
   updateQuantity: (gemId: string, quantity: number) => void;
@@ -18,7 +20,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
   const cartKey = user ? `wg_cart_${user.id}` : "wg_cart_guest";
 
-  const [items, setItems] = useState<OrderItem[]>(() => {
+  const [items, setItems] = useState<CartItem[]>(() => {
     const saved = localStorage.getItem(cartKey);
     return saved ? JSON.parse(saved) : [];
   });
@@ -47,7 +49,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         {
           gemId: gem.id,
           name: gem.name,
-          price: gem.discountedPrice || gem.price,
+          price: gem.discountedPrice ?? gem.price,
           quantity: Math.min(quantity, gem.stock),
           image: gem.images?.[0] || null,
           stock: gem.stock,
@@ -67,7 +69,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
     setItems((current) =>
       current.map((item) =>
-        item.gemId === gemId ? { ...item, quantity: Math.min(quantity, item.stock || Infinity) } : item
+        item.gemId === gemId ? { ...item, quantity: Math.min(quantity, item.stock ?? Infinity) } : item
       )
     );
   };

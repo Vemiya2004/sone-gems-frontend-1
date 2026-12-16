@@ -289,13 +289,7 @@ export default function GemsList() {
 
   const handleQuickAddToCart = (gem: Gem) => {
     if (gem.soldOut) return;
-    addItem({
-      gemId: gem.id,
-      name: gem.name,
-      price: gem.discountedPrice ?? gem.price,
-      quantity: 1,
-      image: gem.images?.[0] || "",
-    });
+    addItem(gem, 1);
     toast({
       title: "Added to cart",
       description: `${gem.name} has been added to your cart.`,

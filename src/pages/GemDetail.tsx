@@ -1,3 +1,4 @@
+import { getGetGemQueryKey, getGetRelatedGemsQueryKey } from "@/api-client";
 import { PasswordInput } from "@/components/ui/password-input";
 import React, { useState } from "react";
 import { useParams, Link, useLocation } from "wouter";
@@ -21,9 +22,9 @@ import { useSignup } from "@/api-client";
 import { EmailCode } from "@/components/auth/EmailCode";
 
 export default function GemDetail() {
-  const { id } = useParams();
-  const { data: gem, isLoading } = useGetGem(id!, { query: { enabled: !!id } });
-  const { data: relatedGems } = useGetRelatedGems(id!, { query: { enabled: !!id } });
+  const { id } = useParams<{ id: string }>();
+  const { data: gem, isLoading } = useGetGem(id!, { query: { queryKey: getGetGemQueryKey(id), enabled: !!id } });
+  const { data: relatedGems } = useGetRelatedGems(id!, { query: { queryKey: getGetRelatedGemsQueryKey(id), enabled: !!id } });
   const { addItem } = useCart();
   const { isAuthenticated, login } = useAuth();
   const { toast } = useToast();
