@@ -28,6 +28,7 @@ const ICONS: Record<string, any> = {
   "/admin/analytics": PieChart,
   "/admin/staff": Users,
   "/admin/menu": MenuSquare,
+  "/admin/reviews": BookOpen,
   "/admin/blogs": BookOpen,
   "/admin/season": Snowflake,
   "/admin/settings": Settings,

@@ -26,6 +26,7 @@ import ProfileOrders from "@/pages/ProfileOrders";
 import ProfileOrderDetail from "@/pages/ProfileOrderDetail";
 import About from "@/pages/About";
 import Birthstones from "@/pages/Birthstones";
+import {Education,GemChat} from "./pages/Education";
 import Blog from "@/pages/Blog";
 import Contact from "@/pages/Contact";
 import {
@@ -42,6 +43,7 @@ import AdminOrders from "@/pages/admin/AdminOrders";
 import AdminAnalytics from "@/pages/admin/AdminAnalytics";
 import AdminAppointments from "@/pages/admin/AdminAppointments";
 import AdminMenu from "@/pages/admin/AdminMenu";
+import {ReviewPanel} from "./components/ReviewPanel";
 import AdminBlogs from "@/pages/admin/AdminBlogs";
 import AdminSeason from "@/pages/admin/AdminSeason";
 import AdminRevenue from "@/pages/admin/AdminRevenue";
@@ -58,7 +60,7 @@ function StoreLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1">
         {children}
       </main>
-      <Footer />
+      <Footer /><GemChat />
     </div>
   );
 }
@@ -89,6 +91,9 @@ function Router() {
       <Route path="/admin/menu">
         {() => <ProtectedAdminRoute permission="menu"><AdminMenu /></ProtectedAdminRoute>}
       </Route>
+      <Route path="/admin/reviews">
+        {() => <ProtectedAdminRoute permission="reviews"><ReviewPanel admin /></ProtectedAdminRoute>}
+      </Route>
       <Route path="/admin/blogs">
         {() => <ProtectedAdminRoute permission="blogs"><AdminBlogs /></ProtectedAdminRoute>}
       </Route>
@@ -107,6 +112,7 @@ function Router() {
       <Route path="/">
         <StoreLayout><Home /></StoreLayout>
       </Route>
+      <Route path="/educational"><StoreLayout><Education /></StoreLayout></Route>
       <Route path="/gems">
         <StoreLayout><GemsList /></StoreLayout>
       </Route>

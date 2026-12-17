@@ -233,11 +233,27 @@ export function ChristmasEffects() {
         }
 
         ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        const crystal = f.r > 4;
+        if (crystal) {
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.swayOffset + f.y / 120);
+          for (let arm = 0; arm < 6; arm++) {
+            ctx.moveTo(0, 0);
+            ctx.lineTo(0, -8);
+            ctx.moveTo(-2.5, -6.5);
+            ctx.lineTo(0, -4);
+            ctx.lineTo(2.5, -6.5);
+            ctx.rotate(Math.PI / 3);
+          }
+          ctx.restore();
+        } else {
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        }
         ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
         ctx.shadowColor = "rgba(186, 230, 253, 0.85)";
         ctx.shadowBlur = 4;
-        ctx.fill();
+        if (crystal) { ctx.strokeStyle = ctx.fillStyle; ctx.stroke(); } else ctx.fill();
 
         nextFlakes.push(f);
       }

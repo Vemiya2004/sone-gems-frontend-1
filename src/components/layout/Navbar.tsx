@@ -313,7 +313,7 @@ export function Navbar() {
                     )}
                   </div>
 
-                  {/* About Us */}
+                  <Link href="/educational" onClick={()=>setMobileMenuOpen(false)} className="block py-2 font-medium hover:text-primary">Educational</Link>
                   <Link
                     href="/about"
                     onClick={() => setMobileMenuOpen(false)}
@@ -517,7 +517,7 @@ export function Navbar() {
               )}
             </div>
 
-            {/* About Us */}
+            <Link href="/educational" onClick={()=>setMobileMenuOpen(false)} className="block py-2 font-medium hover:text-primary">Educational</Link>
             <Link
               href="/about"
               className={`text-sm tracking-wide font-medium transition-all relative py-2 ${
