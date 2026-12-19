@@ -81,10 +81,7 @@ export default function Blog() {
       {/* Header */}
       <section className="py-20 bg-gradient-to-b from-primary/10 via-background to-background border-b border-border text-center">
         <div className="container mx-auto px-4 max-w-4xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 text-secondary text-xs font-semibold uppercase tracking-wider mb-4">
-            <BookOpen className="h-3.5 w-3.5" />
-            <span>The Gemstone Journal</span>
-          </div>
+          
           <h1 className="font-serif text-4xl md:text-6xl font-bold text-foreground mb-4 tracking-tight">
             Knowledge, Heritage & Craft
           </h1>

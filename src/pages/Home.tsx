@@ -419,21 +419,23 @@ export default function Home() {
       <ReviewPanel />
       <section aria-labelledby="faq-title" className="container mx-auto grid gap-8 px-5 py-16 md:grid-cols-[2fr_3fr] md:py-24">
         <div>
-          <p className="text-xs uppercase tracking-[.22em] text-primary">Shopping guide</p>
+          
           <h2 id="faq-title" className="mt-3 text-4xl font-semibold tracking-tight">Frequently asked questions</h2>
           <div className="my-6 h-1 w-16 bg-[#d9b33e]" />
           <Link href="/contact" className="text-primary underline underline-offset-4">Ask us about a stone →</Link>
         </div>
         <div className="border-t">
           {[
-            ["How do I compare two sapphires?", "Compare their colour, clarity, cut and carat weight. Check the treatment and origin details too. Two stones of the same weight can look quite different face up."],
-            ["How can I check a gemstone’s origin?", "Read the stone’s description and ask us for the laboratory report. Check whether the report states a geographic origin and whether its measurements match the stone."],
-            ["Does adding a gem to my cart reserve it?", "Stock is checked at checkout. An item in your cart may become unavailable before you place your order."],
-            ["My card was charged but my order is pending. What should I do?", "Please contact us with your order reference before trying again. Never share your card number, security code or one-time password."],
-            ["Where can I find delivery and return details?", "See our shipping and returns guide before ordering. For a delivery estimate, tell us the destination and the stone you’re interested in."]
+            ["Will my gemstone come with a lab report?", "Our investment-grade stones come with independent laboratory reports. For a particular gem, send us its product link and we’ll confirm which documents are included."],
+            ["How do I know if a sapphire has been heated?", "Check the treatment details on the product page. If you’re looking for an unheated sapphire, ask us to confirm the treatment findings on the lab report before you order."],
+            ["Will the colour look the same in person?", "Lighting and screen settings can change how a stone looks. Ask to see it in daylight or arrange a showroom visit to compare stones in person."],
+            ["Can I inspect and collect my gem in person?", "Yes. Choose store pickup and schedule an appointment during checkout to inspect and collect your stone at our Colombo 03 showroom."],
+            ["Is delivery insured within Sri Lanka?", "Yes. We send orders in tamper-evident packaging with tracking and insurance until you sign for delivery."],
+            ["What if my stone doesn’t match the description or certificate?", "Contact us within seven days of delivery to request a return or exchange. Keep the gemstone and its original lab certificate in their original condition."],
+            ["Where can I review my purchase?", "Once your paid order is marked Delivered, open Order History and choose Review beside the gem. Select one to five stars and submit your comments."]
           ].map(([q,a],i)=><details key={q} className="group border-b py-5">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium">{q}<span aria-hidden className="text-2xl font-light text-primary group-open:rotate-45">+</span></summary>
-            <p className="pt-3 leading-7 text-muted-foreground">{a} {i===4 && <Link className="underline" href="/shipping">Shipping &amp; Returns</Link>}</p>
+            <p className="pt-3 leading-7 text-muted-foreground">{a} {i===0 && <Link className="underline" href="/certification">Gem Certification</Link>} {i===6 && <Link className="underline" href="/profile/orders">Order History</Link>} {(i===4||i===5) && <Link className="underline" href="/shipping">Shipping &amp; Returns</Link>}</p>
           </details>)}
         </div>
       </section>
