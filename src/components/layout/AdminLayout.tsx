@@ -2,7 +2,8 @@ import { FactorSettings } from "@/components/auth/FactorPrompt";
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
-import { useListOrders } from "@/api-client";
+import { useOrderAlerts } from "@/hooks/useOrderAlerts";
+import { Bell, BellRing } from "lucide-react";
 import { 
   LayoutDashboard, 
   ShoppingBag, 
@@ -38,16 +39,12 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   const [location, setLocation] = useLocation();
   const { logout, user, permissions } = useAuth();
   const canViewOrders = user?.role === "admin" || permissions.includes("orders");
-  const { data: orders } = useListOrders(undefined, {
-    query: { queryKey: ["/api/orders", user?.id], enabled: canViewOrders },
-  });
-
+  const alerts = useOrderAlerts(canViewOrders ? user?.id : undefined);
   const isAdmin = user?.role === "admin";
 
-  const unreadAppointmentsCount = orders?.filter((o:any) => !o.isRead && o.pickupType === "appointment").length || 0;
-
   const badgeMap: Record<string, number> = {
-    "/admin/appointments": unreadAppointmentsCount,
+    "/admin/appointments": alerts.appointments,
+    "/admin/orders": alerts.count,
   };
 
   const handleLogout = () => {
@@ -103,7 +100,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
                 <Icon className="h-5 w-5" />
                 {item.label}
                 {badge > 0 && (
-                  <span className="ml-auto flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+                  <span className="ml-auto flex h-5 min-w-5 px-1 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white">
                     {badge}
                   </span>
                 )}
@@ -134,7 +131,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1 md:ml-64 min-h-screen flex flex-col min-w-0">
         <header className="h-20 bg-slate-900/50 backdrop-blur border-b border-slate-800 sticky top-0 z-30 px-4 md:px-8 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3">
             <Link href="/admin/dashboard" className="md:hidden font-serif text-lg font-bold text-amber-500 shrink-0">
               Sone Gems
             </Link>
@@ -143,7 +140,16 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
               {location.split("/").pop()?.replace("-", " ") || "Dashboard"}
             </h2>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2">
+            {canViewOrders && (
+              <Link href="/admin/orders" className="relative grid size-10 place-items-center rounded-full hover:bg-slate-800"
+                aria-label={alerts.count + " unread orders"} title={alerts.ready ? "Orders · Sound enabled" : "Click to enable order sound"}>
+                {alerts.count ? <BellRing size={20} /> : <Bell size={20} />}
+                <span aria-live="polite" className="absolute -top-0.5 right-0">
+                  {alerts.count > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-xs font-bold text-white">{alerts.count}</span>}
+                </span>
+              </Link>
+            )}
             <Button variant="outline" size="sm" asChild className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white">
               <Link href="/">View Store</Link>
             </Button>

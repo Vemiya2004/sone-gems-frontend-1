@@ -1,3 +1,5 @@
+import { orderTab } from "@/hooks/useOrderAlerts";
+import { useAuth } from "@/context/AuthContext";
 import { sessionFetch } from "@/lib/sessionFetch";
 import React, { useState } from "react";
 import { useMarkOrderPaid, useUpdateOrder } from "@/api-client";
@@ -32,6 +34,7 @@ function PaymentMethodLabel({ method }: { method: string }) {
 }
 
 export default function AdminOrders() {
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [statusTab, setStatusTab] = useState("all");
   const [viewOrder, setViewOrder] = useState<any>(null);
@@ -41,7 +44,7 @@ export default function AdminOrders() {
   const { data: orders, isLoading, refetch } = useQuery({
     staleTime: 0,
     refetchOnWindowFocus: true,
-    queryKey: ["orders", search, statusTab, dateRange],
+    queryKey: ["orders", user?.id, search, dateRange],
     queryFn: async () => {
       const token = localStorage.getItem("wg_session") || "";
       const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
@@ -91,6 +94,7 @@ export default function AdminOrders() {
     e.stopPropagation();
     markPaidMutation.mutate({ id }, {
       onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
         toast({ title: "Order marked as paid" });
         refetch();
         if (viewOrder?.id === id) setViewOrder((o: any) => ({ ...o, isPaid: true, status: "confirmed" }));
@@ -112,10 +116,8 @@ export default function AdminOrders() {
   const sd = viewOrder?.shippingDetails;
 
   const ordersForTab = (tab: string) => (orders ?? []).filter((order: any) => {
-    if (order.pickupType === "appointment") return false;
-    if (tab === "review") return !!order.paymentReview;
-    if (order.paymentReview || (order.paymentMethod === "card" && !order.isPaid)) return false;
-    return tab === "all" || order.status === tab;
+    const group = orderTab(order);
+    return group && (tab === "all" ? group !== "review" : group === tab);
   });
   const rows = ordersForTab(statusTab);
 
@@ -143,11 +145,16 @@ export default function AdminOrders() {
             <Tabs value={statusTab} onValueChange={setStatusTab}>
               <TabsList className="bg-slate-950 border border-slate-800 h-auto p-1 flex-wrap">
                 {["all", "processing", "confirmed", "shipped", "delivered", "rejected", "review"].map(s => {
-                  const count = ordersForTab(s).length;
+                  const group = ordersForTab(s);
+                  const count = group.length;
+                  const unread = group.filter((o: any) => !o.isRead).length;
                   return (
                     <TabsTrigger key={s} value={s} className="data-[state=active]:bg-slate-800 data-[state=active]:text-slate-100 capitalize flex items-center gap-2">
                       {s === "review" ? "Payment review" : s === "all" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
-                      {count > 0 && (
+                      {unread > 0 && (
+                        <span aria-label={unread + " unread"} title="Unread orders" className="grid h-5 min-w-5 place-items-center rounded-full bg-red-600 px-1 text-xs font-bold text-white">{unread}</span>
+                      )}
+                      {count > 0 && count !== unread && (
                         <span className="bg-slate-800 text-slate-400 text-[10px] px-1.5 py-0.5 rounded-sm">
                           {count}
                         </span>
@@ -181,7 +188,7 @@ export default function AdminOrders() {
                   rows.map((order:any) => (
                     <tr key={order.id} className={`hover:bg-slate-800/50 transition-colors cursor-pointer ${!order.isRead ? 'bg-slate-800/20' : ''}`} onClick={() => handleViewOrder(order)}>
                       <td className="px-6 py-4 relative">
-                        {!order.isRead && <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-blue-500" title="New unread order" />}
+                        {!order.isRead && <div className="absolute left-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-red-500" title="New unread order" />}
                         <div className="font-mono font-medium text-amber-500">{order.orderId}</div>
                         <div className="text-xs text-slate-500 mt-1">{formatDateTime(order.createdAt)}</div>
                       </td>
