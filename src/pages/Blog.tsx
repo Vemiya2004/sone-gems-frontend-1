@@ -79,20 +79,18 @@ export default function Blog() {
   return (
     <div className="min-h-screen bg-background">
       {/* Header */}
-      <section className="py-20 bg-gradient-to-b from-primary/10 via-background to-background border-b border-border text-center">
-        <div className="container mx-auto px-4 max-w-4xl">
-          
-          <h1 className="font-serif text-4xl md:text-6xl font-bold text-foreground mb-4 tracking-tight">
-            Knowledge, Heritage & Craft
-          </h1>
-          <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto">
-            Insights from our master gemologists on natural gemstone origins, market trends, care, and astrological lore.
-          </p>
+      <section className="mx-auto max-w-6xl px-5 pt-10 md:pt-16">
+        <div className="border-b pb-7 flex flex-wrap gap-5 items-end justify-between">
+          <div>
+            <h1 className="text-5xl lg:text-6xl text-primary mb-3">Blog</h1>
+            <p className="text-stone-600">Stories from Sri Lanka, buying advice and gemstone care.</p>
+          </div>
+          <Link href="/educational" className="inline-flex items-center gap-3 text-sm text-primary border-b border-[#bd9753] pb-1">Gemstones A–Z <ArrowRight size={16}/></Link>
         </div>
       </section>
 
       {/* Posts Grid */}
-      <section className="py-16 container mx-auto px-4 max-w-6xl">
+      <section className="pt-8 pb-16 container mx-auto px-5 max-w-6xl">
         {isLoading ? (
           <div className="grid md:grid-cols-2 gap-8">
             {Array(4)
@@ -118,7 +116,7 @@ export default function Blog() {
               return (
                 <Card
                   key={post.id}
-                  className="bg-card border-border overflow-hidden hover:shadow-xl transition-all duration-300 group flex flex-col justify-between"
+                  className="bg-transparent border-0 border-b shadow-none rounded-none overflow-hidden group flex flex-col justify-between"
                 >
                   <div>
                     <div
@@ -130,7 +128,7 @@ export default function Blog() {
                         alt={post.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
-                      <span className="absolute top-4 left-4 bg-primary text-primary-foreground text-xs font-semibold px-3 py-1 rounded-full shadow-md">
+                      <span className="absolute bottom-0 left-0 bg-background text-primary text-xs font-semibold pr-4 py-2">
                         {post.category}
                       </span>
                       {totalImages > 1 && (
@@ -140,7 +138,7 @@ export default function Blog() {
                         </span>
                       )}
                     </div>
-                    <CardContent className="p-6">
+                    <CardContent className="py-5 px-0">
                       <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
                         <span className="flex items-center gap-1">
                           <Calendar className="h-3.5 w-3.5" />

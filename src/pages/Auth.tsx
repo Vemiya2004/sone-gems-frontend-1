@@ -1,3 +1,4 @@
+import { useShop } from "@/lib/storeContact";
 import { PasswordInput } from "@/components/ui/password-input";
 import { EmailCode, ForgotPassword } from "@/components/auth/EmailCode";
 import React, { useState } from "react";
@@ -15,6 +16,7 @@ import { FaGoogle } from "react-icons/fa";
 import { GoogleLogin } from "@react-oauth/google";
 
 export default function Auth() {
+  const shop = useShop();
   const [location, setLocation] = useLocation();
   const { login: setAuth } = useAuth();
   const { toast } = useToast();
@@ -58,7 +60,7 @@ export default function Auth() {
       onSettled: () => signupMutation.reset(),
       onSuccess: (res) => {
         setAuth(res.token, res.user);
-        toast({ title: "Account created!", description: "Welcome to Sone Gems." });
+        toast({ title: "Account created!", description: "Welcome to "+shop.name+"." });
         setLocation("/profile");
       },
       onError: (err) => {
@@ -73,7 +75,7 @@ export default function Auth() {
     googleAuthMutation.mutate({ data: { token: credentialResponse.credential } }, {
       onSuccess: (res) => {
         setAuth(res.token, res.user);
-        toast({ title: "Login Successful", description: "Welcome to Sone Gems." });
+        toast({ title: "Login Successful", description: "Welcome to "+shop.name+"." });
         setLocation("/profile");
       },
       onError: (err) => {
@@ -90,7 +92,7 @@ export default function Auth() {
     <div className="min-h-[80vh] flex items-center justify-center bg-muted/30 py-12 px-4">
       <Card className="w-full max-w-md border-border/50 shadow-lg">
         <CardHeader className="text-center pb-2">
-          <CardTitle className="font-serif text-3xl font-bold">Sone Gems</CardTitle>
+          <CardTitle className="font-serif text-3xl font-bold">{shop.name}</CardTitle>
           <CardDescription>Enter your details to access your account</CardDescription>
         </CardHeader>
         <CardContent>

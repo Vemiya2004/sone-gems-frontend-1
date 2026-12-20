@@ -3,7 +3,6 @@ import {ReviewPanel} from "../components/ReviewPanel";
 import { Link } from "wouter";
 import {
   useGetFeaturedGems,
-  useGetGemCategories,
   useListBanners,
   useListGems,
   useListOffers,
@@ -18,12 +17,12 @@ import {
   CarouselContent,
   CarouselItem,
 } from "@/components/ui/carousel";
-import { Tag, Sparkles, ArrowRight, Calendar } from "lucide-react";
+import { Tag, ArrowLeft, ArrowRight, Calendar } from "lucide-react";
 
 const DEFAULT_HERO_SLIDES = [
-  { id: "default-1", image: "/images/banner1.png", alt: "Sone Gems showroom", href: "/gems" },
-  { id: "default-2", image: "/images/banner2.png", alt: "Ceylon sapphires collection", href: "/gems?category=Sapphire" },
-  { id: "default-3", image: "/images/banner3.png", alt: "Master gemologist craftsmanship", href: "/about" },
+  { id: "sapphire", image: "/images/sapphire.png", alt: "Blue sapphire", href: "/gems?category=Sapphire", title: "Sapphires of", accent: "Sri Lanka", action: "Explore sapphires" },
+  { id: "showroom", image: "/images/banner1.png", alt: "Gemstone showroom", href: "/gems", title: "The gemstone", accent: "collection", action: "Shop all gemstones" },
+  { id: "craft", image: "/images/banner3.png", alt: "A cutter inspecting an emerald", href: "/about", title: "The hands behind", accent: "each cut", action: "Our story" },
 ];
 
 function getBannerHref(b: any): string {
@@ -33,15 +32,16 @@ function getBannerHref(b: any): string {
 }
 
 export default function Home() {
+
   const { data: featuredGems, isLoading: isFeaturedLoading } = useGetFeaturedGems();
-  useGetGemCategories();
+
   const { data: bannersData } = useListBanners();
   const { data: offersData } = useListOffers();
   const { data: allGemsData } = useListGems({ limit: 50 });
 
   const [heroApi, setHeroApi] = useState<CarouselApi>();
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isHeroPaused, setIsHeroPaused] = useState(false);
+
 
   const [offerBannerApi, setOfferBannerApi] = useState<CarouselApi>();
   const [activeOfferSlide, setActiveOfferSlide] = useState(0);
@@ -62,12 +62,15 @@ export default function Home() {
       ? dbHeroBanners.map((b: any) => ({
           id: `hero-${b.id}`,
           image: b.image,
-          alt: b.linkedCategory ? `${b.linkedCategory} collection` : "Sone Gems hero banner",
-          href: b.linkedGemId || b.linkedCategory ? getBannerHref(b) : null,
+          alt: b.linkedCategory ? `${b.linkedCategory} collection` : "Gemstone collection",
+          href: getBannerHref(b),
+          title: b.linkedCategory || "The gemstone",
+          accent: "collection",
+          action: b.linkedGemId ? "View gemstone" : "Explore collection",
         }))
-      : DEFAULT_HERO_SLIDES.map((s) => ({ ...s, href: null as string | null }));
+      : DEFAULT_HERO_SLIDES;
 
-  // Hero auto-scroll left
+  // Manual navigation keeps each photograph in view until the visitor moves on.
   useEffect(() => {
     if (!heroApi) return;
     const onSelect = () => setActiveSlide(heroApi.selectedScrollSnap());
@@ -77,14 +80,6 @@ export default function Home() {
       heroApi.off("select", onSelect);
     };
   }, [heroApi]);
-
-  useEffect(() => {
-    if (!heroApi || isHeroPaused || heroSlides.length <= 1) return;
-    const timer = window.setInterval(() => {
-      heroApi.scrollNext();
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [heroApi, isHeroPaused, heroSlides.length]);
 
   // Offer Banners auto-scroll left when more than 1
   useEffect(() => {
@@ -98,7 +93,7 @@ export default function Home() {
   }, [offerBannerApi]);
 
   useEffect(() => {
-    if (!offerBannerApi || isOfferBannerPaused || offerBanners.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !offerBannerApi || isOfferBannerPaused || offerBanners.length <= 1) return;
     const timer = window.setInterval(() => {
       offerBannerApi.scrollNext();
     }, 4000);
@@ -115,7 +110,7 @@ export default function Home() {
     (g) => !g.soldOut && g.discountedPrice != null && g.discountedPrice < g.price
   );
 
-  const mockCategories = [
+  const categories = [
     { name: "Sapphire", image: "/images/sapphire.png" },
     { name: "Ruby", image: "/images/ruby.png" },
     { name: "Emerald", image: "/images/emerald.png" },
@@ -124,91 +119,83 @@ export default function Home() {
     { name: "Cat's Eye", image: "/images/catseye.png" },
   ];
 
+  const featured = Array.isArray(featuredGems) ? featuredGems.filter(g => !g.soldOut).slice(0, 4) : [];
+  const arrivals = (allGemsData?.gems ?? []).filter(g => !g.soldOut && !featured.some(f => f.id === g.id)).slice(0, 4);
+  const current = heroSlides[activeSlide] ?? heroSlides[0];
+
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* Clean Hero Banner Slider (Compact height like reference, no overlay text) */}
-      <section
-        className="relative w-full h-[210px] sm:h-[290px] md:h-[360px] lg:h-[410px] bg-primary overflow-hidden"
-        onMouseEnter={() => setIsHeroPaused(true)}
-        onMouseLeave={() => setIsHeroPaused(false)}
-      >
-        <Carousel
-          className="w-full h-full"
-          opts={{ loop: true, align: "start" }}
-          setApi={setHeroApi}
-        >
-          <CarouselContent className="h-full ml-0">
-            {heroSlides.map((slide) => {
-              const img = (
-                <img
-                  src={slide.image}
-                  alt={slide.alt}
-                  className="w-full h-full object-cover"
-                />
-              );
-              return (
-                <CarouselItem
-                  key={slide.id}
-                  className="pl-0 basis-full h-[210px] sm:h-[290px] md:h-[360px] lg:h-[410px] relative"
-                >
-                  {slide.href ? (
-                    <Link href={slide.href} className="block w-full h-full">
-                      {img}
-                    </Link>
-                  ) : (
-                    img
-                  )}
-                </CarouselItem>
-              );
-            })}
+    <div className="home-page">
+      <section aria-label="Collection highlights" className="relative bg-[#031b15] text-white overflow-hidden">
+        <Carousel opts={{ loop: true }} setApi={setHeroApi}>
+          <CarouselContent className="ml-0">
+            {heroSlides.map((slide, index) => (
+              <CarouselItem key={slide.id} className="pl-0" aria-hidden={index !== activeSlide}>
+                <Link href={slide.href} tabIndex={-1} className="block relative h-[475px] md:h-[clamp(420px,36vw,600px)]">
+                  <img src={slide.image} alt={slide.alt} loading={index ? "lazy" : "eager"}
+                    className={slide.id === "sapphire" ? "absolute right-0 top-0 w-full h-[62%] object-cover md:h-full md:w-[62%]" : "w-full h-full object-cover"} />
+                  <div className="absolute inset-0 bg-[linear-gradient(0deg,#031b15_0%,#031b15_39%,transparent_67%)] md:bg-[linear-gradient(90deg,#031b15_5%,#031b15_38%,transparent_66%)]" />
+                </Link>
+              </CarouselItem>
+            ))}
           </CarouselContent>
         </Carousel>
-
-        {heroSlides.length > 1 && (
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 bg-black/25 backdrop-blur-xs px-3 py-1.5 rounded-full">
-            {heroSlides.map((slide, idx) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Go to hero slide ${idx + 1}`}
-                onClick={() => heroApi?.scrollTo(idx)}
-                className={`h-2 rounded-full transition-all ${
-                  idx === activeSlide
-                    ? "w-7 bg-secondary"
-                    : "w-2 bg-white/60 hover:bg-white"
-                }`}
-              />
-            ))}
+        <div className="pointer-events-none absolute inset-0 mx-auto flex max-w-[1600px] flex-col justify-end px-6 pb-16 md:justify-center md:px-[8%] md:pb-8">
+          <div aria-live="polite">
+            <h1 className="text-[44px] md:text-[clamp(54px,5.75vw,96px)] !leading-[.98]">
+              {current.title}<br/><em className="font-medium text-[#ecce94]">{current.accent}</em>
+            </h1>
+            <Link href={current.href} className="pointer-events-auto mt-6 inline-flex items-center gap-6 bg-[#faf9f6] px-6 py-3.5 text-sm font-semibold text-primary transition-colors hover:bg-[#ecce94] md:mt-9">
+              {current.action} <ArrowRight size={17} />
+            </Link>
           </div>
-        )}
+        </div>
+        {heroSlides.length > 1 && <div className="absolute inset-x-6 bottom-2 flex items-center gap-4 md:inset-x-[8%] md:bottom-5">
+          <span className="text-xs tabular-nums tracking-widest">{String(activeSlide+1).padStart(2,"0")}</span>
+          <div className="flex w-28 items-center">
+            {heroSlides.map((slide,i) => <button key={slide.id} aria-label={slide.alt} aria-current={activeSlide===i} className="flex h-10 flex-1 items-center" onClick={()=>heroApi?.scrollTo(i)}>
+              <span className={activeSlide===i ? "w-full h-0.5 bg-[#ecce94]" : "w-full h-px bg-white/40"} />
+            </button>)}
+          </div>
+          <span className="text-xs tabular-nums tracking-widest text-white/80">{String(heroSlides.length).padStart(2,"0")}</span>
+          <div className="ml-auto flex gap-2">
+            <button aria-label="Previous slide" className="grid size-10 place-items-center rounded-full border border-white/60 bg-black/25 hover:bg-black/50" onClick={()=>heroApi?.scrollPrev()}><ArrowLeft size={18}/></button>
+            <button aria-label="Next slide" className="grid size-10 place-items-center rounded-full border border-white/60 bg-black/25 hover:bg-black/50" onClick={()=>heroApi?.scrollNext()}><ArrowRight size={18}/></button>
+          </div>
+        </div>}
       </section>
 
-      {/* Discover by Category */}
-      <section className="py-24 bg-background">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-16">
-            <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-4">Discover by Category</h2>
-            <div className="h-1 w-20 bg-secondary mx-auto mb-4"></div>
-            <p className="text-muted-foreground max-w-2xl mx-auto">Explore our extensive range of precious and semi-precious stones, ethically sourced from the famous mines of Sri Lanka.</p>
-          </div>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-            {mockCategories.map((cat, i) => (
-              <Link key={i} href={`/gems?category=${cat.name}`} className="group block">
-                <div className="relative aspect-square overflow-hidden rounded-full mb-4 bg-muted border border-border">
-                  <img src={cat.image} alt={cat.name} className="object-cover w-full h-full transition-transform duration-700 group-hover:scale-110" loading="lazy" />
-                  <div className="absolute inset-0 bg-primary/20 group-hover:bg-primary/0 transition-colors duration-500"></div>
-                </div>
-                <h3 className="text-center font-serif text-lg font-medium group-hover:text-primary transition-colors">{cat.name}</h3>
-              </Link>
-            ))}
-          </div>
+      <section className="mx-auto max-w-[1440px] px-5 py-10 md:px-[6%] md:py-14">
+        <div className="mb-6 flex items-center justify-between gap-2 md:mb-9">
+          <h2 className="text-3xl text-primary md:text-5xl">Shop by gemstone</h2>
+          <Link href="/gems" className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-primary hover:underline">View all <ArrowRight size={16}/></Link>
+        </div>
+        <div className="grid grid-cols-3 gap-x-4 gap-y-6 md:grid-cols-6 md:gap-7">
+          {categories.map(cat => (
+            <Link key={cat.name} href={`/gems?category=${encodeURIComponent(cat.name)}`} className="group text-center">
+              <div className="mx-auto aspect-square max-w-40 overflow-hidden rounded-full">
+                <img src={cat.image} alt="" className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+              </div>
+              <span className="mt-3 block text-sm font-medium group-hover:underline underline-offset-4 md:text-base">{cat.name}</span>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* Offer Banners & Special Offers Section (Directly above Featured Gems) */}
+      {[{title:"New arrivals", items:arrivals}, {title:"Featured gemstones", items:featured}].map(({title,items}) =>
+        items.length > 0 && <section key={title} className="mx-auto max-w-[1440px] border-t px-5 py-10 md:px-[6%] md:py-14">
+          <div className="mb-6 flex items-center justify-between gap-2">
+            <h2 className="text-3xl text-primary md:text-5xl">{title}</h2>
+            <Link href="/gems" className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-primary hover:underline">View all <ArrowRight size={16}/></Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
+            {items.map(gem => <GemCard key={gem.id} gem={gem}/>)}
+          </div>
+        </section>
+      )}
+      {isFeaturedLoading && <Skeleton className="mx-auto my-10 h-48 w-11/12" />}
+
       {(offerBanners.length > 0 || activeOffers.length > 0 || discountedGems.length > 0) && (
-        <section className="py-16 bg-gradient-to-b from-amber-500/10 via-background to-background border-t border-border/50">
+        <section className="py-12 bg-white border-t border-border/50">
           <div className="container mx-auto px-4 md:px-6 space-y-12">
             {/* Offer Banners */}
             {offerBanners.length > 0 && (
@@ -350,78 +337,26 @@ export default function Home() {
         </section>
       )}
 
-      {/* Featured Gems */}
-      <section className="py-24 bg-muted/30 border-y border-border/50">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-4">
-            <div>
-              <h2 className="font-serif text-3xl md:text-4xl font-bold text-foreground mb-4">Featured Gems</h2>
-              <div className="h-1 w-20 bg-secondary mb-4"></div>
-              <p className="text-muted-foreground">Handpicked selections of extraordinary quality and brilliance.</p>
-            </div>
-            <Button asChild variant="outline" className="hidden md:flex">
-              <Link href="/gems">View All Gems</Link>
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-            {isFeaturedLoading ? (
-              Array(4).fill(0).map((_, i) => (
-                <div key={i} className="space-y-4">
-                  <Skeleton className="w-full aspect-square" />
-                  <Skeleton className="h-4 w-1/3 mx-auto" />
-                  <Skeleton className="h-6 w-3/4 mx-auto" />
-                  <Skeleton className="h-4 w-1/2 mx-auto" />
-                </div>
-              ))
-            ) : Array.isArray(featuredGems) && featuredGems.length > 0 ? (
-              featuredGems.slice(0, 4).map(gem => (
-                <GemCard key={gem.id} gem={gem} />
-              ))
-            ) : (
-              <div className="col-span-full py-12 text-center text-muted-foreground">
-                No featured gems at the moment.
-              </div>
-            )}
-          </div>
-          
-          <div className="mt-10 text-center md:hidden">
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/gems">View All Gems</Link>
-            </Button>
-          </div>
+      <section className="grid bg-primary text-white md:grid-cols-2">
+        <img src="/images/banner3.png" loading="lazy" alt="Inspecting the cut of a green gemstone" className="h-full max-h-[490px] w-full object-cover" />
+        <div className="max-w-xl self-center px-6 py-12 md:px-[12%] md:py-20">
+          <h2 className="text-4xl md:text-5xl">The art of cutting</h2>
+          <p className="mt-5 leading-7 text-white/85">Before the first cut, a gem cutter turns the rough stone in the light. The direction of its colour and the position of tiny inclusions help determine its final shape.</p>
+          <Link href="/about" className="mt-7 inline-flex items-center gap-3 border-b border-[#ecce94] pb-1">Our story <ArrowRight size={16}/></Link>
         </div>
       </section>
-      
-      <section className="py-24 bg-primary text-primary-foreground">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <div className="order-2 md:order-1 relative aspect-square md:aspect-[4/3] overflow-hidden rounded-sm">
-               <img src="/images/banner3.png" alt="Master craftsman" className="object-cover w-full h-full" />
-            </div>
-            <div className="order-1 md:order-2 space-y-6">
-              <h2 className="font-serif text-3xl md:text-5xl font-bold mb-4">The Artisan's Touch</h2>
-              <p className="text-primary-foreground/80 text-lg font-light leading-relaxed">
-                For over three decades, Sone Gems has been synonymous with unparalleled quality. Each gemstone passes through the hands of our master cutters, honoring traditional Sri Lankan techniques while bringing out maximum brilliance.
-              </p>
-              <p className="text-primary-foreground/80 text-lg font-light leading-relaxed">
-                We guarantee the authenticity and ethical sourcing of every piece, complete with independent certification from globally recognized gemological laboratories.
-              </p>
-              <div className="pt-4">
-                <Button asChild variant="outline" className="border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground">
-                  <Link href="/about">Learn More</Link>
-                </Button>
-              </div>
-            </div>
-          </div>
+      <section className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-6 py-12 md:py-16">
+        <div><h2 className="mb-2 text-3xl text-primary md:text-4xl">Choosing a gemstone</h2>
+          <p>Look up a stone by name, explore its colours and learn what makes it distinct.</p>
         </div>
+        <Link href="/educational" className="inline-flex items-center gap-4 border border-primary px-5 py-3 text-sm font-semibold text-primary hover:bg-primary hover:text-white">Gemstone guide A–Z <ArrowRight size={16}/></Link>
       </section>
       <ReviewPanel />
       <section aria-labelledby="faq-title" className="container mx-auto grid gap-8 px-5 py-16 md:grid-cols-[2fr_3fr] md:py-24">
         <div>
           
           <h2 id="faq-title" className="mt-3 text-4xl font-semibold tracking-tight">Frequently asked questions</h2>
-          <div className="my-6 h-1 w-16 bg-[#d9b33e]" />
+          <div className="my-6 h-px w-16 bg-secondary" />
           <Link href="/contact" className="text-primary underline underline-offset-4">Ask us about a stone →</Link>
         </div>
         <div className="border-t">
@@ -429,7 +364,7 @@ export default function Home() {
             ["Will my gemstone come with a lab report?", "Our investment-grade stones come with independent laboratory reports. For a particular gem, send us its product link and we’ll confirm which documents are included."],
             ["How do I know if a sapphire has been heated?", "Check the treatment details on the product page. If you’re looking for an unheated sapphire, ask us to confirm the treatment findings on the lab report before you order."],
             ["Will the colour look the same in person?", "Lighting and screen settings can change how a stone looks. Ask to see it in daylight or arrange a showroom visit to compare stones in person."],
-            ["Can I inspect and collect my gem in person?", "Yes. Choose store pickup and schedule an appointment during checkout to inspect and collect your stone at our Colombo 03 showroom."],
+            ["Can I inspect and collect my gem in person?", "Yes. Choose store pickup and schedule an appointment during checkout to inspect and collect your stone at our showroom."],
             ["Is delivery insured within Sri Lanka?", "Yes. We send orders in tamper-evident packaging with tracking and insurance until you sign for delivery."],
             ["What if my stone doesn’t match the description or certificate?", "Contact us within seven days of delivery to request a return or exchange. Keep the gemstone and its original lab certificate in their original condition."],
             ["Where can I review my purchase?", "Once your paid order is marked Delivered, open Order History and choose Review beside the gem. Select one to five stars and submit your comments."]

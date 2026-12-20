@@ -1,48 +1,42 @@
+import { useShop } from "@/lib/storeContact";
 import React from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Truck, ShieldCheck, Sparkles, Lock, FileText, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 function SupportShell({
-  icon: Icon,
-  badge,
   title,
   subtitle,
   children,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
-  badge: string;
   title: string;
   subtitle: string;
   children: React.ReactNode;
 }) {
+  const shop = useShop();
   return (
     <div className="min-h-screen bg-background">
-      <section className="py-16 bg-gradient-to-b from-primary/10 via-background to-background border-b border-border text-center">
-        <div className="container mx-auto px-4 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 text-secondary text-xs font-semibold uppercase tracking-wider mb-4">
-            <Icon className="h-3.5 w-3.5" />
-            <span>{badge}</span>
-          </div>
-          <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-4">
+      <section className="mx-auto max-w-4xl px-5 pt-10 md:pt-16">
+        <div className="border-l-2 border-[#bd9753] pl-5 md:pl-8">
+          <h1 className="font-serif text-4xl md:text-5xl text-primary mb-3">
             {title}
           </h1>
           <p className="text-muted-foreground text-base md:text-lg">{subtitle}</p>
         </div>
       </section>
 
-      <section className="py-12 container mx-auto px-4 max-w-4xl">
-        <Card className="border-border shadow-sm">
-          <CardContent className="p-6 sm:p-10 space-y-6 text-foreground/90 leading-relaxed">
+      <section className="py-9 container mx-auto px-5 max-w-4xl [overflow-wrap:anywhere]">
+        <Card className="border-y border-x-0 rounded-none bg-transparent shadow-none">
+          <CardContent className="py-8 px-0 space-y-6 text-foreground/90 leading-relaxed [&_h2]:text-primary">
             {children}
             <div className="pt-6 border-t border-border flex flex-wrap gap-3 justify-between items-center">
               <span className="text-sm text-muted-foreground">
                 Need assistance? Contact us at{" "}
-                <a href="mailto:sonezbusiness@gmail.com" className="text-primary hover:underline">
-                  sonezbusiness@gmail.com
+                <a href={"mailto:"+shop.email} className="text-primary hover:underline">
+                  {shop.email}
                 </a>{" "}
-                or +94 77 490 2168.
+                or {shop.phone}.
               </span>
               <Button asChild>
                 <Link href="/gems">
@@ -58,17 +52,16 @@ function SupportShell({
 }
 
 export function ShippingPage() {
+  const shop = useShop();
   return (
     <SupportShell
-      icon={Truck}
-      badge="Delivery & Returns"
       title="Shipping & Returns"
       subtitle="Insured island-wide delivery and transparent return policies for your peace of mind."
     >
       <div className="space-y-4">
         <h2 className="font-serif text-2xl font-bold text-foreground">Island-Wide Delivery</h2>
         <p>
-          Sone Gems provides secure, tracked island-wide delivery across Sri Lanka. Orders are carefully packaged in tamper-evident boxes and dispatched with full insurance coverage until signed delivery at your pinned delivery location.
+          {shop.name} provides secure, tracked island-wide delivery across Sri Lanka. Orders are carefully packaged in tamper-evident boxes and dispatched with full insurance coverage until signed delivery at your pinned delivery location.
         </p>
         <h2 className="font-serif text-2xl font-bold text-foreground pt-2">Store Pickup & Appointments</h2>
         <p>
@@ -86,8 +79,6 @@ export function ShippingPage() {
 export function CertificationPage() {
   return (
     <SupportShell
-      icon={ShieldCheck}
-      badge="Authenticity Guarantee"
       title="Gem Certification"
       subtitle="Every natural gemstone is backed by independent gemological verification."
     >
@@ -108,8 +99,6 @@ export function CertificationPage() {
 export function JewelryCarePage() {
   return (
     <SupportShell
-      icon={Sparkles}
-      badge="Care Guide"
       title="Jewelry & Gemstone Care"
       subtitle="Preserve the natural brilliance and longevity of your fine gemstones."
     >
@@ -128,12 +117,11 @@ export function JewelryCarePage() {
 }
 
 export function PrivacyPolicyPage() {
+  const shop = useShop();
   return (
     <SupportShell
-      icon={Lock}
-      badge="Legal"
       title="Privacy Policy"
-      subtitle="How Sone Gems collects, uses, and protects your personal information."
+      subtitle={"How "+shop.name+" collects, uses, and protects your personal information."}
     >
       <div className="space-y-4">
         <h2 className="font-serif text-2xl font-bold text-foreground">Information We Collect</h2>
@@ -142,11 +130,11 @@ export function PrivacyPolicyPage() {
         </p>
         <h2 className="font-serif text-2xl font-bold text-foreground pt-2">Payments & Security</h2>
         <p>
-          Online card payments are processed securely through PayHere. Sone Gems does not store your full card numbers or CVV details on our servers.
+          Online card payments are processed securely through PayHere. {shop.name} does not store your full card numbers or CVV details on our servers.
         </p>
         <h2 className="font-serif text-2xl font-bold text-foreground pt-2">Your Rights</h2>
         <p>
-          You may view or update your account information anytime from your Profile page, or contact us at sonezbusiness@gmail.com to request data updates or deletion.
+          You may view or update your account information anytime from your Profile page, or contact us at {shop.email} to request data updates or deletion.
         </p>
       </div>
     </SupportShell>
@@ -154,12 +142,11 @@ export function PrivacyPolicyPage() {
 }
 
 export function TermsOfServicePage() {
+  const shop = useShop();
   return (
     <SupportShell
-      icon={FileText}
-      badge="Legal"
       title="Terms of Service"
-      subtitle="Terms and conditions governing purchases and use of the Sone Gems website."
+      subtitle={"Terms and conditions governing purchases and use of the "+shop.name+" website."}
     >
       <div className="space-y-4">
         <h2 className="font-serif text-2xl font-bold text-foreground">Orders & Pricing</h2>
@@ -172,7 +159,7 @@ export function TermsOfServicePage() {
         </p>
         <h2 className="font-serif text-2xl font-bold text-foreground pt-2">Intellectual Property</h2>
         <p>
-          All photography, text, and branding on Sone Gems belong to Sone Gems and may not be reproduced without written permission.
+          All photography, text, and branding on {shop.name} belong to {shop.name} and may not be reproduced without written permission.
         </p>
       </div>
     </SupportShell>

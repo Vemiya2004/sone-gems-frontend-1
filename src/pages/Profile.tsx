@@ -15,7 +15,7 @@ export default function Profile() {
   const { user, login, logout, token } = useAuth();
   const { toast } = useToast();
   const updateUserMutation = useUpdateUser({mutation:{gcTime:0}});
-  
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -83,53 +83,53 @@ export default function Profile() {
 
   return (
     <ProfileLayout>
-      <Card className="border-border shadow-sm">
+      <Card className="rounded-none shadow-none">
         <CardHeader>
-          <CardTitle className="font-serif text-2xl">Personal Information</CardTitle>
+          <CardTitle className="font-serif text-3xl text-primary">Personal information</CardTitle>
           <CardDescription>Update your account details and contact information.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="max-w-xl">
-            <fieldset className="space-y-6" disabled={updateUserMutation.isPending}>
+          <form onSubmit={handleSubmit} className="max-w-2xl">
+            <fieldset className="grid min-w-0 gap-5 sm:grid-cols-2 [&>div]:min-w-0 [&>div:nth-child(n+3)]:col-span-full" disabled={updateUserMutation.isPending}>
             <div className="space-y-2">
               <Label htmlFor="name">Full Name</Label>
-              <Input 
-                id="name" 
+              <Input
+                id="name"
                 value={formData.name}
                 onChange={e => setFormData(f => ({ ...f, name: e.target.value }))}
                 required
               />
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="email">Email Address</Label>
-              <Input 
-                id="email" 
-                type="email" 
+              <Input
+                id="email"
+                type="email"
                 readOnly={!!user?.googleId || user?.role !== "customer"}
                 value={formData.email}
                 onChange={e => {setCode("");setVerifying(false);setFormData(f => ({ ...f, email: e.target.value }))}}
                 required
               />
               {user?.role==="customer" && !changingEmail && !user.googleId &&
-                (user.emailVerified ? <p className="text-sm text-muted-foreground">Email verified</p> :
+                (user.emailVerified ? <p className="text-xs font-medium text-primary">✓ Email verified</p> :
                   <Button type="button" size="sm" variant="outline" onClick={()=>{setVerifying(!verifying);setCode("")}}>
                     {verifying?"Cancel verification":"Verify email"}
                   </Button>)}
               {(changingEmail || verifying) && <EmailCode email={formData.email} purpose="profile" code={code} setCode={setCode}/>}
               {user?.googleId && <p className="text-sm text-muted-foreground">Your email is linked to Google.</p>}
             </div>
-            
+
             <div className="space-y-2">
               <Label htmlFor="username">Username</Label>
-              <Input 
-                id="username" 
+              <Input
+                id="username"
                 value={formData.username}
                 onChange={e => setFormData(f => ({ ...f, username: e.target.value }))}
                 required
               />
             </div>
-            
+
             {(!user?.googleId || user.hasPassword) && <div className="space-y-3 border-t pt-4">
               <Label htmlFor="newPassword">New password (optional)</Label>
               <PasswordInput id="newPassword" autoComplete="new-password"
@@ -148,7 +148,7 @@ export default function Profile() {
               </>}
             </div>}
             <div className="pt-4 border-t border-border">
-              <Button type="submit" disabled={updateUserMutation.isPending}>
+              <Button type="submit" className="h-11 px-7" disabled={updateUserMutation.isPending}>
                 {updateUserMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Save Changes
               </Button>

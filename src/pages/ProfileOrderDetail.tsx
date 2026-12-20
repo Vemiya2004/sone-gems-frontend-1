@@ -42,6 +42,8 @@ export default function ProfileOrderDetail() {
     );
   }
 
+  const shipping = order.pickupType==="shipping";
+  const appointment = String(order.pickupType)==="appointment";
   return (
     <ProfileLayout>
       <div className="mb-6">
@@ -50,9 +52,9 @@ export default function ProfileOrderDetail() {
         </Link>
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h1 className="font-serif text-3xl font-bold flex items-center gap-4">
-              Order <span className="font-mono bg-primary/10 text-primary px-3 py-1 rounded-md text-2xl">{order.orderId}</span>
-            </h1>
+            <h2 className="flex flex-wrap items-center gap-2 text-3xl text-primary">
+              Order <span className="font-mono bg-primary/10 text-primary px-3 py-1 text-sm sm:text-base">{order.orderId}</span>
+            </h2>
             <p className="text-muted-foreground mt-2">{formatDateTime(order.createdAt)}</p>
           </div>
           <Badge className={`${getStatusColor(order.status)} text-sm px-3 py-1`} variant="outline">
@@ -61,9 +63,9 @@ export default function ProfileOrderDetail() {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="border-border shadow-sm overflow-hidden">
+      <div className="grid xl:grid-cols-3 gap-6">
+        <div className="xl:col-span-2 space-y-6">
+          <Card className="rounded-none shadow-none overflow-hidden">
             <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
               <CardTitle className="text-lg flex items-center gap-2">
                 <Package className="h-5 w-5 text-primary" /> Items
@@ -72,7 +74,7 @@ export default function ProfileOrderDetail() {
             <CardContent className="p-0">
               <div className="divide-y divide-border/50">
                 {order.items.map((item, i) => (
-                  <div key={i} className="p-6 flex items-center gap-4">
+                  <div key={i} className="p-3 flex flex-wrap items-center gap-3 sm:p-5">
                     <div className="w-16 h-16 bg-muted rounded border border-border overflow-hidden shrink-0">
                       {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
                     </div>
@@ -91,20 +93,20 @@ export default function ProfileOrderDetail() {
             </CardContent>
           </Card>
 
-          <Card className="border-border shadow-sm">
+          <Card className="rounded-none shadow-none">
             <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
               <CardTitle className="text-lg flex items-center gap-2">
-                <Truck className="h-5 w-5 text-primary" /> Shipping Details
+                <Truck className="h-5 w-5 text-primary" /> {shipping?"Shipping details":appointment?"Appointment":"Store collection"}
               </CardTitle>
             </CardHeader>
             <CardContent className="p-6 grid sm:grid-cols-2 gap-6">
               <div>
-                <h4 className="text-sm font-medium text-muted-foreground mb-2">Delivery Address</h4>
+                <h4 className="text-sm font-medium text-muted-foreground mb-2">{shipping?"Delivery address":"Customer"}</h4>
                 <div className="text-sm space-y-1">
                   <p className="font-medium">{order.shippingDetails?.fullName}</p>
                   <p>{order.shippingDetails?.address}</p>
                   {order.shippingDetails?.addressLine2 && <p>{order.shippingDetails.addressLine2}</p>}
-                  <p>{order.shippingDetails?.city}, {order.shippingDetails?.postalCode}</p>
+                  <p>{[order.shippingDetails?.city,order.shippingDetails?.postalCode].filter(Boolean).join(", ")}</p>
                 </div>
               </div>
               <div>
@@ -120,7 +122,7 @@ export default function ProfileOrderDetail() {
         </div>
 
         <div className="space-y-6">
-          <Card className="border-border shadow-sm">
+          <Card className="rounded-none shadow-none">
             <CardHeader className="bg-muted/30 border-b border-border/50 pb-4">
               <CardTitle className="text-lg flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-primary" /> Order Summary
@@ -134,7 +136,7 @@ export default function ProfileOrderDetail() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Shipping</span>
-                  <span>{order.shippingCost === 0 ? "Free" : formatCurrency(order.shippingCost || 0)}</span>
+                  <span>{!shipping ? "Not applicable" : !order.shippingCost ? "Free" : formatCurrency(order.shippingCost)}</span>
                 </div>
                 <Separator className="my-2" />
                 <div className="flex justify-between font-bold text-lg">

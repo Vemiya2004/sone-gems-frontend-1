@@ -1,3 +1,6 @@
+import { useShop } from "@/lib/storeContact";
+import { useSelections } from "@/context/Selections";
+import { Heart, Scale } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -17,8 +20,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSettings, Language, Currency } from "@/context/SettingsContext";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Badge } from "@/components/ui/badge";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { getFirstAllowedAdminPath } from "@/lib/adminNav";
 
 interface SubCategoryItem {
@@ -126,7 +128,9 @@ const SHOP_CATEGORIES: CategoryGroup[] = [
 ];
 
 export function Navbar() {
+  const shop = useShop();
   const { isAuthenticated, isStaff, isAdmin, permissions } = useAuth();
+  const { wishlist, compare } = useSelections();
   const { itemCount } = useCart();
   const { language, setLanguage, currency, setCurrency, t } = useSettings();
   const [location, setLocation] = useLocation();
@@ -134,6 +138,16 @@ export function Navbar() {
   const adminHomePath = getFirstAllowedAdminPath(isAdmin, permissions);
 
   const [searchQuery, setSearchQuery] = useState("");
+
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchToggle = useRef<HTMLButtonElement>(null);
+  const [compact, setCompact] = useState(false);
+  useEffect(() => {
+    const update = () => setCompact(window.scrollY > 56);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, []);
 
   // Mega-menu state
   const [shopOpen, setShopOpen] = useState(false);
@@ -151,11 +165,13 @@ export function Navbar() {
     if (searchQuery.trim()) {
       setLocation(`/gems?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchQuery("");
+      setSearchOpen(false);
     }
   };
 
   const handleMouseEnterShop = () => {
     if (shopTimeoutRef.current) clearTimeout(shopTimeoutRef.current);
+    setSearchOpen(false);
     setShopOpen(true);
   };
 
@@ -169,33 +185,22 @@ export function Navbar() {
     // Close dropdown on route or query-string change
     setShopOpen(false);
     setMobileMenuOpen(false);
+    setSearchOpen(false);
   }, [location, search]);
 
   return (
     <>
-      {/* 1. Announcement Bar - Auto-scrolling marquee */}
-      <div className="bg-[#111111] text-white text-xs md:text-sm font-medium tracking-wide border-b border-white/10">
-        <div className="container mx-auto px-4 py-2 flex items-center justify-between gap-3">
-          <div className="hidden md:block w-24 shrink-0"></div>
-          
-          <div className="flex-1 overflow-hidden relative">
-            <div className="flex w-max animate-marquee whitespace-nowrap font-normal tracking-wider text-neutral-200">
-              <span className="mx-8">{t("Free Shipping On All Orders")}</span>
-              <span className="text-secondary">•</span>
-              <span className="mx-8">Island-wide delivery</span>
-              <span className="text-secondary">•</span>
-              <span className="mx-8">{t("Free Shipping On All Orders")}</span>
-              <span className="text-secondary">•</span>
-              <span className="mx-8">Island-wide delivery</span>
-              <span className="text-secondary">•</span>
-            </div>
-          </div>
-
+      <div className="bg-[#004b36] text-white">
+        <div className="mx-auto flex max-w-[1536px] items-center justify-between px-4 lg:px-10 h-9">
+          <Link href="/shipping" className="flex min-w-0 mr-3 items-center gap-2 text-xs tracking-wide hover:underline">
+            <span aria-hidden="true" className="size-1.5 rotate-45 bg-[#d7b777]" />
+            <span className="truncate">{shop.announcement}</span>
+          </Link>
           <div className="flex items-center gap-3 text-xs">
             <select
               value={language}
               onChange={(e) => setLanguage(e.target.value as Language)}
-              className="bg-[#111111] text-neutral-300 hover:text-white border-none outline-none cursor-pointer uppercase text-xs"
+              className="bg-[#004b36] text-white border-none cursor-pointer uppercase text-xs"
               aria-label="Language"
             >
               <option value="EN">EN</option>
@@ -208,7 +213,7 @@ export function Navbar() {
             <select
               value={currency}
               onChange={(e) => setCurrency(e.target.value as Currency)}
-              className="bg-[#111111] text-neutral-300 hover:text-white border-none outline-none cursor-pointer uppercase text-xs font-semibold"
+              className="bg-[#004b36] text-white border-none cursor-pointer uppercase text-xs font-semibold"
               aria-label="Currency"
             >
               <option value="USD">USD</option>
@@ -222,24 +227,31 @@ export function Navbar() {
       </div>
 
       {/* 2. Main Navigation Header */}
-      <header className="sticky top-0 z-50 w-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-neutral-200 dark:border-slate-800 transition-colors">
-        <div className="container mx-auto px-4 h-20 flex items-center justify-between">
+      <header onKeyDown={e => {
+        if (e.key === "Escape") {
+          if (searchOpen) searchToggle.current?.focus();
+          setSearchOpen(false);
+          setShopOpen(false);
+        }
+      }} className="sticky top-0 z-50 w-full bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-neutral-200 dark:border-slate-800 transition-colors">
+        <div className={`mx-auto max-w-[1536px] px-2 sm:px-5 lg:px-10 flex items-center justify-between motion-safe:transition-[height] ${compact ? "h-14 lg:h-16" : "h-16 lg:h-20"}`}>
           
           {/* Left: Mobile Toggle & Brand Logo */}
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-3">
             {/* Mobile Menu Button */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" className="md:hidden text-foreground">
+                <Button variant="ghost" size="icon" className="lg:hidden text-foreground">
                   <Menu className="h-6 w-6" />
                   <span className="sr-only">Toggle navigation menu</span>
                 </Button>
               </SheetTrigger>
 
-              <SheetContent side="left" className="w-[320px] sm:w-[380px] p-0 overflow-y-auto">
+              <SheetContent side="left" className="w-[min(90vw,360px)] p-0 overflow-y-auto">
+                <SheetTitle className="sr-only">Store navigation</SheetTitle>
                 <div className="p-6 border-b border-border">
                   <Link href="/" onClick={() => setMobileMenuOpen(false)} className="inline-block">
-                    <span className="font-serif text-2xl font-bold tracking-tight text-primary">Sone Gems</span>
+                    <span className="font-serif text-2xl font-bold tracking-tight text-primary">{shop.name}</span>
                   </Link>
                 </div>
 
@@ -355,25 +367,23 @@ export function Navbar() {
               </SheetContent>
             </Sheet>
 
-            {/* Brand Logo */}
-            <Link href="/" className="flex items-center gap-2 group">
-              <span
-                id="sone-gems-brand-logo"
-                className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-primary transition-opacity group-hover:opacity-90"
-              >
-                Sone Gems
-              </span>
+            <Link href="/" className="flex min-w-0 items-center gap-2 whitespace-nowrap text-primary">
+              <svg aria-hidden="true" viewBox="0 0 36 42" fill="none" stroke="#a17b38" strokeWidth="1.35" className="hidden min-[390px]:block w-6 sm:w-8">
+                <path d="M18 1 34 11V30L18 41 2 30V11Z M18 8 27 14V27L18 34 9 27V14Z M18 1V8M34 11 27 14M34 30 27 27M18 41V34M2 30 9 27M2 11 9 14"/>
+                <path d="M18 8 22 21 18 34 14 21Z" fill="#004b36" stroke="none"/>
+              </svg>
+              <span id="sone-gems-brand-logo" className="truncate font-serif text-[21px] min-[360px]:text-[24px] sm:text-[32px] leading-none font-semibold tracking-tight">{shop.name}</span>
             </Link>
           </div>
 
           {/* Center: Desktop Navigation Links (Home, Shop, Birthstones, About Us, Blog, Contact Us) */}
-          <nav className="hidden md:flex items-center gap-8 lg:gap-10">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-9 whitespace-nowrap">
             {/* Home */}
             <Link
               href="/"
               className={`text-sm tracking-wide font-medium transition-all relative py-2 ${
                 location === "/"
-                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary"
+                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-px after:bg-secondary"
                   : "text-foreground/80 hover:text-primary"
               }`}
             >
@@ -389,7 +399,7 @@ export function Navbar() {
             >
               <button
                 type="button"
-                onClick={() => setShopOpen(!shopOpen)}
+                onClick={() => { setSearchOpen(false); setShopOpen(!shopOpen); }}
                 className={`flex items-center gap-1.5 text-sm tracking-wide font-medium transition-all ${
                   location.startsWith("/gems") || shopOpen
                     ? "text-primary font-semibold"
@@ -404,7 +414,7 @@ export function Navbar() {
               {/* Mega-menu panel */}
               {shopOpen && (
                 <div
-                  className="absolute left-0 right-0 top-full mx-auto w-full max-w-5xl bg-white dark:bg-slate-900 border border-neutral-200 dark:border-slate-800 rounded-b-2xl shadow-2xl p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
+                  className="absolute left-0 right-0 top-full mx-auto w-full max-w-5xl bg-white dark:bg-slate-900 border border-neutral-200 dark:border-slate-800 rounded-b-md shadow-lg p-6 z-50 animate-in fade-in slide-in-from-top-2 duration-200"
                   onMouseEnter={handleMouseEnterShop}
                   onMouseLeave={handleMouseLeaveShop}
                 >
@@ -517,12 +527,12 @@ export function Navbar() {
               )}
             </div>
 
-            <Link href="/educational" onClick={()=>setMobileMenuOpen(false)} className="block py-2 font-medium hover:text-primary">Educational</Link>
+            <Link href="/educational" className={`relative py-2 text-sm tracking-wide font-medium hover:text-primary ${location.startsWith("/educational") ? "text-primary font-semibold after:absolute after:bottom-0 after:inset-x-0 after:h-px after:bg-secondary" : "text-foreground/80"}`}>Educational</Link>
             <Link
               href="/about"
               className={`text-sm tracking-wide font-medium transition-all relative py-2 ${
                 location === "/about"
-                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary"
+                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-px after:bg-secondary"
                   : "text-foreground/80 hover:text-primary"
               }`}
             >
@@ -534,7 +544,7 @@ export function Navbar() {
               href="/blog"
               className={`text-sm tracking-wide font-medium transition-all relative py-2 ${
                 location === "/blog"
-                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary"
+                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-px after:bg-secondary"
                   : "text-foreground/80 hover:text-primary"
               }`}
             >
@@ -546,7 +556,7 @@ export function Navbar() {
               href="/contact"
               className={`text-sm tracking-wide font-medium transition-all relative py-2 ${
                 location === "/contact"
-                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-primary"
+                  ? "text-primary font-semibold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-px after:bg-secondary"
                   : "text-foreground/80 hover:text-primary"
               }`}
             >
@@ -555,7 +565,16 @@ export function Navbar() {
           </nav>
 
           {/* Right: Account, Cart, Admin */}
-          <div className="flex items-center gap-1 md:gap-3">
+          <div className="flex items-center sm:gap-1">
+            <Link href="/wishlist" aria-label={"Wishlist ("+wishlist.length+")"} className="relative grid size-9 place-items-center text-primary hover:bg-muted">
+              <Heart size={17}/>
+              {wishlist.length>0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">{wishlist.length}</span>}
+            </Link>
+            <Button ref={searchToggle} variant="ghost" size="icon" aria-label="Toggle search"
+              aria-expanded={searchOpen} aria-controls="store-search"
+              onClick={() => { setShopOpen(false); setSearchOpen(!searchOpen); }}>
+              {searchOpen ? <X /> : <Search />}
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -574,9 +593,9 @@ export function Navbar() {
             >
               <ShoppingBag className="h-5 w-5" />
               {itemCount > 0 && (
-                <Badge className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-[10px] rounded-full bg-primary text-primary-foreground">
+                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
                   {itemCount}
-                </Badge>
+                </span>
               )}
               <span className="sr-only">Cart</span>
             </Button>
@@ -586,36 +605,39 @@ export function Navbar() {
                 variant="outline"
                 size="sm"
                 asChild
-                className="hidden md:inline-flex items-center gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground ml-1"
+                className="hidden lg:inline-flex items-center gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground ml-1"
               >
                 <Link href={adminHomePath}>
                   <LayoutDashboard className="h-4 w-4" />
-                  <span>{t("Admin Dashboard")}</span>
+                  <span className="sr-only 2xl:not-sr-only">{t("Admin Dashboard")}</span>
                 </Link>
               </Button>
             )}
           </div>
         </div>
 
-        {/* Centered Search Bar Row below Nav Links */}
-        <div className="border-t border-neutral-200/70 dark:border-slate-800/70 bg-white/80 dark:bg-slate-950/80 py-2.5 px-4">
-          <form onSubmit={handleSearch} className="max-w-xl mx-auto flex items-center">
+        {compare.length>0 && (location.startsWith("/gems") || location==="/") &&
+          <Link href="/compare" className="flex min-h-10 items-center justify-center gap-2 border-t bg-[#f4f0e6] px-3 text-sm font-semibold text-primary hover:underline">
+            <Scale size={16}/> Compare gemstones ({compare.length}) <ArrowRight size={15}/>
+          </Link>}
+        <div id="store-search" hidden={!searchOpen} className="absolute top-full inset-x-0 border-y bg-white shadow-md py-4 px-4">
+          {searchOpen && <form onSubmit={handleSearch} className="max-w-xl mx-auto flex items-center">
             <input
-              type="text"
+              type="search" autoFocus aria-label="Search the collection"
               placeholder="Search gemstones..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="flex-1 h-9 rounded-l-md border border-r-0 border-input bg-background px-3.5 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
+              className="min-w-0 flex-1 h-11 rounded-l-md border border-r-0 border-input bg-background px-3.5 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
             />
             <Button
               type="submit"
               size="sm"
-              className="h-9 px-4 rounded-l-none rounded-r-md bg-primary text-primary-foreground hover:bg-primary/90"
+              className="h-11 px-4 rounded-l-none rounded-r-md bg-primary text-primary-foreground hover:bg-primary/90"
               aria-label="Search gemstones"
             >
               <Search className="h-4 w-4" />
             </Button>
-          </form>
+          </form>}
         </div>
       </header>
     </>

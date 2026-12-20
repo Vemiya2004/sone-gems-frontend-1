@@ -460,3 +460,36 @@ body.christmas-mode #sone-gems-brand-logo {
   display: inline-block;
   cursor: pointer;
 }
+
+/* Store palette and editorial headings. Keep dashboard typography independent. */
+.storefront {
+  --background: 45 20% 98%;
+  --foreground: 156 7% 14%;
+  --primary: 163 100% 14.7%;
+  --secondary: 39 41% 53%;
+  --secondary-foreground: 163 100% 8%;
+  --border: 40 16% 89%;
+  --app-font-sans: Manrope, Arial, sans-serif;
+  --app-font-serif: "Cormorant Garamond", Georgia, serif;
+  font-family: var(--app-font-sans);
+  color: hsl(var(--foreground));
+  background-color: hsl(var(--background));
+}
+.storefront main :is(h1,h2) {
+  font-family: var(--app-font-serif);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.12;
+}
+.storefront header button svg:not(.lucide-chevron-down,.lucide-chevron-right) {
+  stroke-width: 1.6;
+}
+
+@media (max-width: 767px) {
+  .storefront:has(.detail-page .purchase-bar) > aside {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+  .storefront:has(.detail-page .purchase-bar) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+}

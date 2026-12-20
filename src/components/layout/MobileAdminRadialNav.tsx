@@ -298,9 +298,9 @@ export function MobileAdminRadialNav({
         </div>
       )}
 
-      {/* Bottom-Center Floating Menu Trigger (when closed) */}
+      {/* Floating Menu Trigger (when closed) */}
       {!isOpen && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50">
+        <div className="fixed bottom-4 right-4 z-50">
           <button
             type="button"
             onClick={() => setIsOpen(true)}

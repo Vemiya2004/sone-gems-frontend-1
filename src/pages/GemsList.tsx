@@ -1,13 +1,14 @@
 import React, { useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
-import { useListGems, useGetGemCategories, Gem } from "@/api-client";
-import { GemCard } from "@/components/shared/GemCard";
+import { listGems, useGetGemCategories, Gem } from "@/api-client";
+import { GemCard, sellingPrice } from "@/components/shared/GemCard";
 import { useCart } from "@/context/CartContext";
-import { useFormatCurrency } from "@/hooks/useFormatCurrency";
+import { useSettings } from "@/context/SettingsContext";
+import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
@@ -16,8 +17,7 @@ import {
   LayoutGrid,
   List,
   SlidersHorizontal,
-  ShoppingBag,
-  Eye,
+  ArrowRight,
   X,
 } from "lucide-react";
 
@@ -55,36 +55,7 @@ function parseCarat(weight?: string | null): number | null {
 }
 
 const COLLECTION_TILES = [
-  {
-    name: "Blue Sapphires",
-    href: "/gems?category=Sapphire&color=blue",
-    image: "/images/sapphire.png",
-  },
-  {
-    name: "Green Sapphire",
-    href: "/gems?category=Sapphire&color=green",
-    image: "/images/emerald.png",
-  },
-  {
-    name: "Yellow Sapphire",
-    href: "/gems?category=Sapphire&color=yellow",
-    image: "https://images.unsplash.com/photo-1611085583191-a3b181a88401?auto=format&fit=crop&q=80&w=600",
-  },
-  {
-    name: "Pink Sapphire",
-    href: "/gems?category=Sapphire&color=pink",
-    image: "/images/spinel.png",
-  },
-  {
-    name: "Padparadscha",
-    href: "/gems?category=Sapphire&color=padparadscha",
-    image: "https://images.unsplash.com/photo-1599643477877-530eb83abc8e?auto=format&fit=crop&q=80&w=600",
-  },
-  {
-    name: "Teal Sapphire",
-    href: "/gems?category=Sapphire&color=teal",
-    image: "https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&q=80&w=600",
-  },
+  { name: "Sapphire", href: "/gems?category=Sapphire", image: "/images/sapphire.png" },
   {
     name: "Ruby",
     href: "/gems?category=Ruby",
@@ -110,11 +81,6 @@ const COLLECTION_TILES = [
     href: "/gems?category=Spinel",
     image: "/images/spinel.png",
   },
-  {
-    name: "Special Offers",
-    href: "/gems?sale=true",
-    image: "/images/banner2.png",
-  },
 ];
 
 export default function GemsList() {
@@ -125,7 +91,7 @@ export default function GemsList() {
   const initialSearch = searchParams.get("search") || "";
   const initialColor = searchParams.get("color") || "";
   const initialSaleOnly = searchParams.get("sale") === "true";
-  const initialViewAll = searchParams.get("view") === "all";
+  const initialViewAll = !!queryString;
 
   const [category, setCategory] = useState(initialCategory);
   const [search, setSearch] = useState(initialSearch);
@@ -145,7 +111,8 @@ export default function GemsList() {
   const [maxPrice, setMaxPrice] = useState("");
 
   const { addItem } = useCart();
-  const formatCurrency = useFormatCurrency();
+  const {currency, exchangeRates} = useSettings();
+  const rate = exchangeRates[currency] || 1;
   const { toast } = useToast();
 
   React.useEffect(() => {
@@ -154,7 +121,8 @@ export default function GemsList() {
     setSearch(params.get("search") || "");
     setSelectedSapphireColor(params.get("color") || "");
     setSaleOnly(params.get("sale") === "true");
-    setViewAllProducts(params.get("view") === "all");
+    setViewAllProducts(!!queryString);
+    setMinCarat(""); setMaxCarat(""); setMinPrice(""); setMaxPrice("");
     setSelectedColors([]);
     setSelectedShapes([]);
   }, [location, queryString]);
@@ -166,18 +134,29 @@ export default function GemsList() {
     ? sapphireKey[0].toUpperCase() + sapphireKey.slice(1) + " Sapphire"
     : "";
 
-  const { data, isLoading } = useListGems({
+  const params = {
     category: sapphireCategory || category || undefined,
-    search: search || undefined,
-    sortBy: sortBy !== "newest" ? sortBy : undefined,
-    page: 1,
+    search: search.trim() || undefined,
+    sortBy: sortBy === "popular" ? "popular" : undefined,
     limit: 100,
+  };
+  const { data, isLoading, isError, refetch } = useQuery({
+    queryKey: ["catalogue", params],
+    enabled: !!queryString || viewAllProducts,
+    queryFn: async ({signal}) => {
+      const first = await listGems({ ...params, page: 1 }, {signal});
+      const gems = [...first.gems];
+      for (let page = 2; page <= first.totalPages; page++) {
+        const next = await listGems({ ...params, page }, {signal});
+        gems.push(...next.gems);
+      }
+      return gems;
+    },
   });
-
   const { data: categories } = useGetGemCategories();
 
   const allLoadedGems = useMemo(() => {
-    const gems = data?.gems || [];
+    const gems = data || [];
     return sapphireCategory
       ? gems.filter(g => g.category?.trim().toLowerCase() === sapphireCategory.toLowerCase())
       : gems;
@@ -207,7 +186,7 @@ export default function GemsList() {
   }, [allLoadedGems]);
 
   const filteredGems = useMemo(() => {
-    return allLoadedGems.filter((g) => {
+    const matches = allLoadedGems.filter((g) => {
       if (saleOnly && !(g.discountedPrice != null && g.discountedPrice < g.price)) {
         return false;
       }
@@ -234,14 +213,17 @@ export default function GemsList() {
       if (minCarat && ct !== null && ct < Number(minCarat)) return false;
       if (maxCarat && ct !== null && ct > Number(maxCarat)) return false;
 
-      const effectivePrice = g.discountedPrice ?? g.price;
+      if ((minCarat || maxCarat) && ct === null) return false;
+      const effectivePrice = Math.round(sellingPrice(g) * rate);
       if (minPrice && effectivePrice < Number(minPrice)) return false;
       if (maxPrice && effectivePrice > Number(maxPrice)) return false;
 
       return true;
     });
+    if (sortBy.startsWith("price_")) matches.sort((a,b) => (sellingPrice(a)-sellingPrice(b)) * (sortBy === "price_asc" ? 1 : -1));
+    return matches;
   }, [
-    allLoadedGems,
+    rate, sortBy, allLoadedGems,
     sapphireCategory,
     saleOnly,
     selectedSapphireColor,
@@ -266,14 +248,14 @@ export default function GemsList() {
     setSearch("");
     setSelectedSapphireColor("");
     setSaleOnly(false);
-    setViewAllProducts(false);
+    setViewAllProducts(true);
     setSelectedColors([]);
     setSelectedShapes([]);
     setMinCarat("");
     setMaxCarat("");
     setMinPrice("");
     setMaxPrice("");
-    setLocation("/gems");
+    setLocation("/gems?view=all");
   };
 
   const showCollectionsOverview =
@@ -302,7 +284,7 @@ export default function GemsList() {
     ? `${category} Collection`
     : "All Gemstones";
 
-  const FilterSidebarContent = () => (
+  const filters = (
     <div className="space-y-6">
       {/* Carat Weight */}
       <div className="border-b border-border pb-5">
@@ -313,8 +295,8 @@ export default function GemsList() {
           <Input
             type="number"
             min="0"
-            step="0.1"
-            placeholder="Min ct"
+            step="0.01"
+            aria-label="Min carat" placeholder="Min ct"
             value={minCarat}
             onChange={(e) => setMinCarat(e.target.value)}
             className="h-9 text-xs"
@@ -322,8 +304,8 @@ export default function GemsList() {
           <Input
             type="number"
             min="0"
-            step="0.1"
-            placeholder="Max ct"
+            step="0.01"
+            aria-label="Max carat" placeholder="Max ct"
             value={maxCarat}
             onChange={(e) => setMaxCarat(e.target.value)}
             className="h-9 text-xs"
@@ -400,13 +382,13 @@ export default function GemsList() {
       {/* Price */}
       <div>
         <h3 className="text-xs font-semibold uppercase tracking-wider text-foreground mb-3">
-          Price
+          Price ({currency})
         </h3>
         <div className="grid grid-cols-2 gap-2">
           <Input
             type="number"
             min="0"
-            placeholder="Min"
+            aria-label="Min price" placeholder="Min"
             value={minPrice}
             onChange={(e) => setMinPrice(e.target.value)}
             className="h-9 text-xs"
@@ -414,7 +396,7 @@ export default function GemsList() {
           <Input
             type="number"
             min="0"
-            placeholder="Max"
+            aria-label="Max price" placeholder="Max"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             className="h-9 text-xs"
@@ -424,360 +406,93 @@ export default function GemsList() {
     </div>
   );
 
+  const colourLinks = [...COLOR_FILTERS.slice(0, 8), { label: "Star", colorKey: "star", swatch: "#8994bd" }];
+  if (showCollectionsOverview) return (
+    <div className="mx-auto max-w-[1360px] px-5 py-9 md:px-12 md:py-14">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-5">
+        <h1 className="text-4xl text-primary md:text-6xl">Gemstone collections</h1>
+        <Link className="flex items-center gap-5 bg-primary px-6 py-3 text-sm font-semibold text-white" href="/gems?view=all">Shop all gemstones <ArrowRight size={16}/></Link>
+      </div>
+      <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-3 md:gap-7">
+        {COLLECTION_TILES.map(tile =>
+          <Link key={tile.name} href={tile.href} className="group">
+            <div className="aspect-[5/4] overflow-hidden bg-muted md:aspect-[1.55]">
+              <img src={tile.image} alt="" className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"/>
+            </div>
+            <span className="mt-3 flex items-center justify-between font-serif text-xl font-semibold text-primary sm:text-3xl">{tile.name}<ArrowRight size={17}/></span>
+          </Link>)}
+      </div>
+      <section className="mt-10 border-t pt-7">
+        <h2 className="mb-4 text-3xl text-primary">Explore sapphires</h2>
+        <div className="flex flex-wrap gap-2">
+          {colourLinks.map(c => <Link key={c.colorKey} className="flex items-center gap-2 border bg-white px-3 py-2 text-sm hover:border-primary" href={"/gems?category=Sapphire&color="+c.colorKey}>
+            <span className="size-3 rounded-full" style={{background:c.swatch}}/>{c.label}
+          </Link>)}
+        </div>
+        <Link className="mt-6 inline-flex items-center gap-2 font-semibold text-primary underline underline-offset-4" href="/gems?sale=true">Special offers <ArrowRight size={16}/></Link>
+      </section>
+    </div>
+  );
+
+  const choices = Array.from(new Set([...COLLECTION_TILES.map(t=>t.name), ...(categories ?? []).map(c=>c.name), category].filter(Boolean)));
+  const applied = [...selectedColors,...selectedShapes,minCarat,maxCarat,minPrice,maxPrice].filter(Boolean).length;
+  const clearFacets = () => { setSelectedColors([]); setSelectedShapes([]); };
   return (
-    <div className="min-h-screen bg-background py-10">
-      <div className="container mx-auto px-4">
-        {showCollectionsOverview ? (
-          <>
-            <div className="mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div>
-                <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-3">
-                  Gemstone Collections
-                </h1>
-                <p className="text-muted-foreground text-base md:text-lg">
-                  Select a gemstone collection below to explore our curated stones.
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                onClick={() => setLocation("/gems?view=all")}
-                className="shrink-0"
-              >
-                View All Individual Gemstones
-              </Button>
-            </div>
-
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
-              {COLLECTION_TILES.map((tile) => (
-                <Link key={tile.name} href={tile.href} className="group block">
-                  <div className="relative aspect-square rounded-md overflow-hidden border border-border bg-muted shadow-sm">
-                    <img
-                      src={tile.image}
-                      alt={tile.name}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-black/35 group-hover:bg-black/45 transition-colors flex items-center justify-center p-4">
-                      <h2 className="font-serif italic text-xl sm:text-2xl font-bold text-white text-center drop-shadow-md">
-                        {tile.name}
-                      </h2>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </>
-        ) : (
-          <>
-        <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div>
-            <button
-              type="button"
-              onClick={clearAllFilters}
-              className="text-xs text-primary hover:underline mb-2 inline-block"
-            >
-              ← Back to All Collections
-            </button>
-            <h1 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-3">
-              {pageTitle}
-            </h1>
-            <p className="text-muted-foreground text-base md:text-lg">
-              Explore our curated selection of natural Sri Lankan gemstones.
-            </p>
-          </div>
+    <div className="mx-auto min-h-screen max-w-[1512px] px-4 py-6 md:px-10 md:py-9">
+      <div className="flex justify-between"><Link href="/gems" className="text-sm text-primary hover:underline">← Collections</Link><button onClick={clearAllFilters} className="text-xs underline underline-offset-4">Clear all</button></div>
+      <div className="mt-3 mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-4xl text-primary md:text-5xl">{saleOnly && !category ? "Special offers" : pageTitle}</h1>
+        <div className="relative w-full sm:w-80">
+          <Search size={17} className="absolute left-3 top-3 text-primary"/>
+          <Input type="search" aria-label="Search collection" placeholder="Search by name, type or colour" className="h-11 bg-white pl-10" value={search} onChange={e=>{setSearch(e.target.value);clearFacets();}}/>
         </div>
+      </div>
+      <div className="mb-6 flex flex-wrap items-center gap-2 border-y py-3">
+        <Select value={category||"all"} onValueChange={v=>{setCategory(v==="all"?"":v);setSelectedSapphireColor("");clearFacets();}}>
+          <SelectTrigger aria-label="Gemstone type" className="h-10 min-w-36 flex-1 bg-white sm:max-w-52"><SelectValue/></SelectTrigger>
+          <SelectContent><SelectItem value="all">All gemstones</SelectItem>
+            {choices.map(name=><SelectItem key={name} value={name}>{name}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Button className="h-10 px-2 max-[370px]:[&_svg]:hidden" variant={saleOnly?"default":"outline"} aria-pressed={saleOnly} onClick={()=>setSaleOnly(!saleOnly)}><Tag size={16}/>Offers</Button>
+        <Button className="h-10 px-2 max-[370px]:[&_svg]:hidden lg:hidden" variant="outline" aria-expanded={showMobileFilters} onClick={()=>setShowMobileFilters(!showMobileFilters)}><SlidersHorizontal size={16}/>Filters {applied || ""}</Button>
 
-        {/* Universal Color Filter Strip */}
-        <div className="mb-8 p-4 sm:p-5 rounded-xl bg-muted/30 border border-border">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-serif text-lg font-semibold text-foreground">
-              Color
-            </h2>
-            {selectedSapphireColor && (
-              <button
-                type="button"
-                onClick={() => setSelectedSapphireColor("")}
-                className="text-xs text-primary hover:underline flex items-center gap-1"
-              >
-                <X className="h-3.5 w-3.5" /> Clear Color
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2.5">
-            {COLOR_FILTERS.map((item) => {
-              const isSelected =
-                selectedSapphireColor.toLowerCase() === item.colorKey.toLowerCase();
-              return (
-                <button
-                  key={item.colorKey}
-                  type="button"
-                  onClick={() => handleSelectColorFilter(item.colorKey)}
-                  className={`flex items-center gap-2 px-3.5 py-2 rounded-lg border text-left transition-all ${
-                    isSelected
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                      : "bg-card hover:bg-muted border-border text-foreground"
-                  }`}
-                >
-                  <span
-                    className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/15 shadow-inner"
-                    style={{ backgroundColor: item.swatch }}
-                  />
-                  <span className="text-xs font-medium leading-tight">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
+        <div className="ml-auto flex w-full items-center justify-end gap-1 sm:w-auto">
+          <span className="mr-auto text-sm sm:mr-3" aria-live="polite">{isLoading ? "Loading…" : isError ? "" : filteredGems.length + (filteredGems.length===1?" stone":" stones")}</span>
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger aria-label="Sort by" className="mr-1 h-10 w-36 bg-white text-xs"><SelectValue/></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest</SelectItem><SelectItem value="popular">Best selling</SelectItem>
+              <SelectItem value="price_asc">Price: low to high</SelectItem><SelectItem value="price_desc">Price: high to low</SelectItem>
+            </SelectContent>
+          </Select>
+          {(["grid","list"] as const).map(mode=><Button key={mode} size="icon" aria-label={mode==="grid"?"Grid view":"List view"} aria-pressed={viewMode===mode} variant={viewMode===mode?"default":"ghost"} onClick={()=>setViewMode(mode)}>{mode==="grid"?<LayoutGrid/>:<List/>}</Button>)}
         </div>
-
-        {/* Search & Top Filters */}
-        <div className="flex flex-col md:flex-row gap-3 mb-6">
-          <form onSubmit={(e) => e.preventDefault()} className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
-            <Input
-              placeholder="Search by name, type, or color..."
-              className="pl-9 h-11 text-sm"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </form>
-
-          <div className="flex flex-wrap gap-2.5">
-            <Button
-              type="button"
-              variant={saleOnly ? "default" : "outline"}
-              className={`h-11 px-4 ${saleOnly ? "bg-red-600 hover:bg-red-700 text-white" : ""}`}
-              onClick={() => setSaleOnly(!saleOnly)}
-            >
-              <Tag className="h-4 w-4 mr-2" />
-              Special Offers
-            </Button>
-
-            <Select
-              value={category || "all"}
-              onValueChange={(val) => {
-                setCategory(val === "all" ? "" : val);
-                if (val !== "Sapphire") setSelectedSapphireColor("");
-              }}
-            >
-              <SelectTrigger className="w-[170px] h-11">
-                <SelectValue placeholder="Category" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Categories</SelectItem>
-                {category && !categories?.some(cat => cat.name === category) && (
-                  <SelectItem value={category}>{category}</SelectItem>
-                )}
-                {Array.isArray(categories) &&
-                  categories.map((cat) => (
-                    <SelectItem key={cat.name} value={cat.name}>
-                      {cat.name}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 px-3 lg:hidden"
-              onClick={() => setShowMobileFilters(!showMobileFilters)}
-            >
-              <SlidersHorizontal className="h-4 w-4 mr-1.5" /> Filters
-            </Button>
-
-            <Button variant="outline" className="h-11 px-4" onClick={clearAllFilters}>
-              Clear
-            </Button>
+      </div>
+      <div className="flex flex-col items-start gap-6 lg:flex-row lg:gap-9">
+        <aside className={(showMobileFilters?"block":"hidden")+" w-full shrink-0 border bg-white p-4 lg:block lg:w-56 xl:w-64"}>
+          <div className="mb-5 flex items-center justify-between border-b pb-4">
+            <h2 className="text-2xl text-primary">Filters</h2>
+            <button aria-label="Close filters" className="lg:hidden" onClick={()=>setShowMobileFilters(false)}><X size={18}/></button>
           </div>
+          {filters}
+          <Button className="mt-5 w-full lg:hidden" onClick={()=>setShowMobileFilters(false)}>Show results</Button>
+        </aside>
+        <div className="w-full min-w-0 flex-1">
+          {(!category || category==="Sapphire" || selectedSapphireColor) && <div className="mb-5 flex flex-wrap gap-1.5">
+            {(category==="Sapphire"?colourLinks:COLOR_FILTERS).map(c=>
+              <button key={c.colorKey} aria-pressed={sapphireKey===c.colorKey} onClick={()=>{handleSelectColorFilter(c.colorKey);clearFacets();}}
+                className="flex items-center gap-1.5 rounded-full border bg-white px-3 py-2 text-xs font-medium hover:border-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white">
+                <span className="size-3 rounded-full border border-black/10" style={{background:c.swatch}}/>{c.label}
+              </button>)}
+          </div>}
+          {isLoading ? <div className="grid grid-cols-2 gap-4 md:grid-cols-3">{[1,2,3].map(i=><Skeleton key={i} className="aspect-square"/>)}</div>
+            : isError ? <div className="py-12 text-center">Could not load gemstones. <button className="underline" onClick={()=>refetch()}>Try again</button></div>
+            : !filteredGems.length ? <div className="py-16 text-center"><h2 className="mb-4 text-3xl">No matching gemstones</h2><Button onClick={clearAllFilters}>Clear all filters</Button></div>
+            : <div className={viewMode==="grid"?"grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3":"grid gap-4"}>
+                {filteredGems.map(gem=><GemCard key={gem.id} gem={gem} list={viewMode==="list"} onAdd={()=>handleQuickAddToCart(gem)}/>)}
+              </div>}
         </div>
-
-        {/* Main Content: Sidebar + Products */}
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Desktop Sidebar */}
-          <aside className="hidden lg:block w-64 shrink-0">
-            <div className="bg-card border border-border rounded-xl p-5 sticky top-24">
-              <FilterSidebarContent />
-            </div>
-          </aside>
-
-          {/* Mobile Collapsible Filters */}
-          {showMobileFilters && (
-            <div className="lg:hidden bg-card border border-border rounded-xl p-5">
-              <FilterSidebarContent />
-            </div>
-          )}
-
-          {/* Product Area */}
-          <div className="flex-1 min-w-0">
-            {/* Toolbar: View As | Count | Sort By */}
-            <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-border text-sm">
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground text-xs uppercase tracking-wider">
-                  View As
-                </span>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant={viewMode === "grid" ? "default" : "outline"}
-                  className="h-8 w-8"
-                  onClick={() => setViewMode("grid")}
-                  aria-label="Grid view"
-                >
-                  <LayoutGrid className="h-4 w-4" />
-                </Button>
-                <Button
-                  type="button"
-                  size="icon"
-                  variant={viewMode === "list" ? "default" : "outline"}
-                  className="h-8 w-8"
-                  onClick={() => setViewMode("list")}
-                  aria-label="List view"
-                >
-                  <List className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <span className="text-muted-foreground font-medium">
-                {filteredGems.length} {filteredGems.length === 1 ? "product" : "products"}
-              </span>
-
-              <div className="flex items-center gap-2">
-                <span className="text-muted-foreground text-xs uppercase tracking-wider">
-                  Sort By:
-                </span>
-                <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-[165px] h-9 text-xs">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="newest">Newest</SelectItem>
-                    <SelectItem value="popular">Best Selling</SelectItem>
-                    <SelectItem value="price_asc">Price: Low to High</SelectItem>
-                    <SelectItem value="price_desc">Price: High to Low</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array(6)
-                  .fill(0)
-                  .map((_, i) => (
-                    <div key={i} className="space-y-4">
-                      <Skeleton className="w-full aspect-square" />
-                      <Skeleton className="h-4 w-1/3 mx-auto" />
-                      <Skeleton className="h-6 w-3/4 mx-auto" />
-                    </div>
-                  ))}
-              </div>
-            ) : filteredGems.length === 0 ? (
-              <div className="text-center py-20 bg-muted/30 border border-dashed rounded-xl">
-                <h3 className="font-serif text-2xl font-medium mb-2">No gemstones found</h3>
-                <p className="text-muted-foreground mb-6">
-                  Try adjusting your color, carat, shape, or search filters.
-                </p>
-                <Button onClick={clearAllFilters}>Clear All Filters</Button>
-              </div>
-            ) : viewMode === "grid" ? (
-              <div className="grid grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6">
-                {filteredGems.map((gem) => (
-                  <GemCard key={gem.id} gem={gem} />
-                ))}
-              </div>
-            ) : (
-              /* List View matching reference 3rd image */
-              <div className="divide-y divide-border border border-border rounded-xl bg-card overflow-hidden">
-                {filteredGems.map((gem) => (
-                  <div
-                    key={gem.id}
-                    className="p-5 flex flex-col sm:flex-row sm:items-center gap-5 hover:bg-muted/20 transition-colors"
-                  >
-                    <Link href={`/gems/${gem.id}`} className="shrink-0">
-                      <div className="w-full sm:w-40 aspect-square rounded-lg overflow-hidden bg-muted border border-border">
-                        {gem.images?.[0] ? (
-                          <img
-                            src={gem.images[0]}
-                            alt={gem.name}
-                            className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                          />
-                        ) : (
-                          <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground">
-                            No Image
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                      <Link href={`/gems/${gem.id}`}>
-                        <h3 className="font-serif text-xl font-semibold text-foreground hover:text-primary transition-colors">
-                          {gem.name}
-                        </h3>
-                      </Link>
-                      <p className="text-xs uppercase tracking-widest text-muted-foreground">
-                        {gem.country || "Sri Lanka"}
-                        {gem.weight ? ` • ${gem.weight}` : ""}
-                        {gem.shapeAndCut ? ` • ${gem.shapeAndCut}` : ""}
-                      </p>
-
-                      <div className="flex items-center gap-2.5 pt-1">
-                        {gem.discountedPrice && gem.discountedPrice < gem.price ? (
-                          <>
-                            <span className="text-sm text-muted-foreground line-through">
-                              {formatCurrency(gem.price)}
-                            </span>
-                            <span className="text-lg font-bold text-red-600 dark:text-red-400">
-                              {formatCurrency(gem.discountedPrice)}
-                            </span>
-                            <Badge className="bg-red-600 text-white text-[10px]">
-                              {Math.round((1 - gem.discountedPrice / gem.price) * 100)}% OFF
-                            </Badge>
-                          </>
-                        ) : (
-                          <span className="text-lg font-bold text-foreground">
-                            {formatCurrency(gem.price)}
-                          </span>
-                        )}
-                      </div>
-
-                      {gem.colour && (
-                        <div className="flex items-center gap-2 pt-1">
-                          <span
-                            className="w-4 h-4 rounded-full border border-border"
-                            style={{ backgroundColor: getSwatchColor(gem.colour) }}
-                            title={gem.colour}
-                          />
-                          <span className="text-xs text-muted-foreground">{gem.colour}</span>
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="flex sm:flex-col gap-2.5 sm:w-40 shrink-0">
-                      <Button
-                        type="button"
-                        disabled={gem.soldOut}
-                        onClick={() => handleQuickAddToCart(gem)}
-                        className="flex-1 rounded-full"
-                      >
-                        <ShoppingBag className="h-4 w-4 mr-2" />
-                        {gem.soldOut ? "Sold Out" : "Add to cart"}
-                      </Button>
-                      <Button asChild variant="outline" className="flex-1 rounded-full">
-                        <Link href={`/gems/${gem.id}`}>
-                          <Eye className="h-4 w-4 mr-2" />
-                          Quick view
-                        </Link>
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-          </>
-        )}
       </div>
     </div>
   );

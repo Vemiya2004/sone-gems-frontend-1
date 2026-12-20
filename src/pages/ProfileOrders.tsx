@@ -33,19 +33,19 @@ export default function ProfileOrders() {
     return () => { active = false; };
   }, [token, user?.role]);
   const formatCurrency = useFormatCurrency();
-  const { data: orders, isLoading } = useGetUserOrders(user?.id || "", { 
+  const { data: orders, isLoading, isError, refetch } = useGetUserOrders(user?.id || "", {
     query: { queryKey: getGetUserOrdersQueryKey(user?.id || ""), enabled: !!user?.id }
   });
 
   return (
     <ProfileLayout>
-      <Card className="border-border shadow-sm">
+      <Card className="rounded-none shadow-none">
         <CardHeader>
-          <CardTitle className="font-serif text-2xl">Order History</CardTitle>
+          <CardTitle className="font-serif text-3xl text-primary">Order history</CardTitle>
         </CardHeader>
         <CardContent>
           {error && <p role="status">Review options are temporarily unavailable. Please refresh to retry.</p>}
-          {isLoading ? (
+          {isError ? <p>Orders could not be loaded. <button className="underline" onClick={()=>refetch()}>Retry</button></p> : isLoading ? (
             <div className="space-y-4">
               {Array(3).fill(0).map((_, i) => (
                 <Skeleton key={i} className="h-24 w-full rounded-md" />
@@ -54,32 +54,22 @@ export default function ProfileOrders() {
           ) : orders && orders.length > 0 ? (
             <div className="space-y-4">
               {orders.map(order => (
-                <section key={order.id}>
+                <section key={order.id} className="border">
                 <Link href={`/profile/orders/${order.id}`}>
-                  <div className="group border border-border/50 bg-muted/10 hover:bg-muted/30 rounded-lg p-4 sm:p-6 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer">
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-3">
-                        <span className="font-mono text-sm font-semibold bg-primary/10 text-primary px-2 py-1 rounded">
-                          {order.orderId}
-                        </span>
-                        <Badge className={`${getStatusColor(order.status)}`} variant="outline">
-                          {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
-                        </Badge>
+                  <div className="group flex items-center gap-3 p-3 hover:bg-background sm:gap-5 sm:p-5">
+                    {order.items[0]?.image && <img src={order.items[0].image} alt="" className="size-14 shrink-0 object-cover sm:size-20"/>}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-xs font-medium text-stone-600">{order.orderId}</span>
+                        <Badge className={getStatusColor(order.status)+" capitalize"} variant="outline">{order.status}</Badge>
                       </div>
-                      <div className="text-sm text-muted-foreground flex items-center gap-4">
-                        <span>{formatDate(order.createdAt)}</span>
-                        <span>•</span>
-                        <span>{order.items.length} item{order.items.length !== 1 ? 's' : ''}</span>
+                      <h3 className="my-1 font-serif text-xl font-semibold leading-tight text-primary sm:text-2xl">{order.items[0]?.name || "Order"}{order.items.length>1 && " + "+(order.items.length-1)}</h3>
+                      <div className="flex flex-wrap justify-between gap-1 text-sm">
+                        <span className="text-stone-600">{formatDate(order.createdAt)}</span>
+                        <strong>{formatCurrency(order.total)}</strong>
                       </div>
                     </div>
-                    
-                    <div className="flex items-center justify-between sm:justify-end gap-6 sm:w-1/3">
-                      <div className="text-right">
-                        <div className="text-xs text-muted-foreground mb-1">Total</div>
-                        <div className="font-bold text-foreground">{formatCurrency(order.total)}</div>
-                      </div>
-                      <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                    </div>
+                    <ChevronRight className="hidden size-4 text-primary sm:block"/>
                   </div>
                 </Link>
                 {token && order.isPaid && String(order.status) === "delivered" &&
@@ -130,16 +120,16 @@ function WriteReview({item,token,onSaved}:{item:Purchase;token:string;onSaved:()
     } catch { update("error"); }
   }
   if (state === "saved") return <p className="py-4 text-primary" role="status">Thank you. Your review of {item.name} is awaiting approval.</p>;
-  return <div className="border-b px-4 py-3">
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-sm font-medium">{item.name}</span>
+  return <div className="border-t bg-background px-3 py-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <span className="text-sm font-medium">Review {item.name}</span>
       <button type="button" aria-expanded={open} disabled={busy} className="rounded-md border border-primary px-4 py-2 text-sm text-primary hover:bg-primary hover:text-white" onClick={()=>setOpen(!open)}>{open?"Cancel":"Review"}</button>
     </div>
     {open && <form onSubmit={submit} className="mt-4 grid gap-4">
       <fieldset disabled={busy}>
         <legend className="text-sm">Your rating {stars>0 && ("· "+stars+"/5")}</legend>
         <div className="flex">{[1,2,3,4,5].map(n=>
-          <label key={n} className="cursor-pointer p-2">
+          <label key={n} className="cursor-pointer p-1 sm:p-2">
             <input className="peer sr-only" type="radio" name="rating" required aria-label={n===1?"1 star":n+" stars"} checked={stars===n} onChange={()=>rate(n)}/>
             <Star aria-hidden="true" size={26} className={"peer-focus-visible:ring-2 "+(stars>=n?"fill-amber-400 text-amber-500":"text-stone-400")}/>
           </label>)}</div>

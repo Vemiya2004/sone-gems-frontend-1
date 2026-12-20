@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
-import { LogOut, User, ShoppingBag, LayoutDashboard } from "lucide-react";
+import { Heart, LogOut, User, ShoppingBag, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getFirstAllowedAdminPath } from "@/lib/adminNav";
 
@@ -20,36 +20,33 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
   };
 
   const navItems = [
-    { label: "Profile Details", path: "/profile", icon: User },
+    { label: "Profile", path: "/profile", icon: User },
     { label: "My Orders", path: "/profile/orders", icon: ShoppingBag },
+    { label: "Wishlist", path: "/wishlist", icon: Heart },
   ];
 
   return (
-    <div className="min-h-screen bg-muted/20 py-12">
-      <div className="container mx-auto px-4">
-        <div className="mb-10">
-          <h1 className="font-serif text-3xl font-bold text-foreground">My Account</h1>
-          <p className="text-muted-foreground">Welcome back, {user?.name}</p>
+    <div className="account-page mx-auto min-h-[65vh] max-w-[1340px] px-4 py-7 md:px-10 md:py-12 [overflow-wrap:anywhere]">
+        <div className="mb-6 flex items-center justify-between gap-4">
+          <h1 className="text-4xl text-primary md:text-5xl">My account</h1>
+          <Button variant="ghost" className="text-stone-600 hover:text-destructive" onClick={handleLogout}><LogOut size={16}/>Log out</Button>
         </div>
-
-        <div className="grid md:grid-cols-12 gap-8 lg:gap-12">
-          {/* Sidebar */}
-          <div className="md:col-span-4 lg:col-span-3">
-            <div className="bg-card border border-border shadow-sm rounded-lg overflow-hidden sticky top-24">
-              <div className="p-6 border-b border-border/50 flex flex-col items-center text-center">
-                <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center text-primary text-2xl font-serif font-bold mb-4">
-                  {user?.name?.charAt(0) || "U"}
+        <div className="grid items-start gap-6 lg:grid-cols-[265px_minmax(0,1fr)] lg:gap-9">
+          <div className="min-w-0 border bg-white lg:sticky lg:top-28">
+              <div className="flex items-center gap-3 bg-primary p-4 text-white lg:flex-col lg:px-5 lg:py-8 lg:text-center">
+                <span aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full border border-[#e5c78c] font-serif text-3xl text-[#f4dbab] lg:size-16">{user?.name?.charAt(0) || "U"}</span>
+                <div className="min-w-0">
+                  <p className="font-serif text-2xl font-semibold leading-tight">{user?.name}</p>
+                  <p className="mt-1 text-xs leading-5 text-white/80">{user?.email}</p>
                 </div>
-                <h2 className="font-medium text-lg">{user?.name}</h2>
-                <p className="text-sm text-muted-foreground">{user?.email}</p>
               </div>
-              <nav className="p-4 space-y-1">
+              <nav aria-label="My account" className="grid grid-cols-3 gap-1 p-1 lg:grid-cols-1 lg:p-3">
                 {navItems.map((item) => {
                   const Icon = item.icon;
-                  const isActive = location === item.path;
+                  const isActive = location === item.path || (item.path === "/profile/orders" && location.startsWith("/profile/orders/"));
                   return (
-                    <Link key={item.path} href={item.path}>
-                      <span className={`flex items-center gap-3 px-4 py-3 rounded-md transition-colors ${isActive ? 'bg-primary/10 text-primary font-medium' : 'hover:bg-muted text-muted-foreground hover:text-foreground'}`}>
+                    <Link key={item.path} href={item.path} aria-current={isActive?"page":undefined}>
+                      <span className={`flex flex-col items-center gap-1 py-3 text-xs sm:text-sm lg:flex-row lg:gap-3 lg:px-4 transition-colors ${isActive ? 'bg-[#f3efe5] text-primary font-semibold' : 'hover:bg-muted text-muted-foreground hover:text-foreground'}`}>
                         <Icon className="h-5 w-5" />
                         {item.label}
                       </span>
@@ -57,31 +54,22 @@ export function ProfileLayout({ children }: ProfileLayoutProps) {
                   );
                 })}
                 {isStaff && (
-                  <Link href={adminHomePath}>
+                  <Link className="col-span-full" href={adminHomePath}>
                     <span className="flex items-center gap-3 px-4 py-3 rounded-md transition-colors text-primary hover:bg-primary/10 font-medium">
                       <LayoutDashboard className="h-5 w-5" />
                       Admin Dashboard
                     </span>
                   </Link>
                 )}
-                <Button 
-                  variant="ghost" 
-                  className="w-full justify-start text-muted-foreground hover:text-destructive hover:bg-destructive/10 mt-4 px-4"
-                  onClick={handleLogout}
-                >
-                  <LogOut className="mr-3 h-5 w-5" />
-                  Logout
-                </Button>
+
               </nav>
-            </div>
           </div>
 
           {/* Main Content */}
-          <div className="md:col-span-8 lg:col-span-9">
+          <div className="min-w-0">
             {children}
           </div>
         </div>
-      </div>
     </div>
   );
 }

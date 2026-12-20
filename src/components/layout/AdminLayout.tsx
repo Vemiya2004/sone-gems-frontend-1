@@ -1,3 +1,4 @@
+import { useShop } from "@/lib/storeContact";
 import { FactorSettings } from "@/components/auth/FactorPrompt";
 import React from "react";
 import { Link, useLocation } from "wouter";
@@ -36,6 +37,7 @@ const ICONS: Record<string, any> = {
 };
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
+  const shop = useShop();
   const [location, setLocation] = useLocation();
   const { logout, user, permissions } = useAuth();
   const canViewOrders = user?.role === "admin" || permissions.includes("orders");
@@ -69,7 +71,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
     <>
       <div className="h-20 flex items-center px-6 border-b border-slate-800 shrink-0">
         <Link href="/admin/dashboard" className="flex items-center gap-2">
-          <span className="font-serif text-xl font-bold tracking-tight text-amber-500">Sone Gems</span>
+          <span className="font-serif text-xl font-bold tracking-tight text-[#efd19b] break-all">{shop.name}</span>
         </Link>
       </div>
       
@@ -94,8 +96,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
             <Link key={item.path} href={item.path}>
               <span className={`flex items-center gap-3 px-3 py-2.5 rounded-md transition-colors text-sm font-medium ${
                 isActive 
-                  ? 'bg-amber-500/10 text-amber-500' 
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/50'
+                  ? 'bg-white/10 text-[#efd19b]'
+                  : 'text-emerald-50/75 hover:text-white hover:bg-white/10'
               }`}>
                 <Icon className="h-5 w-5" />
                 {item.label}
@@ -125,15 +127,15 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-50 flex">
-      <aside className="w-64 bg-slate-900 border-r border-slate-800 hidden md:flex flex-col fixed inset-y-0">
+      <aside className="w-64 bg-[#062f29] border-r border-slate-800 hidden md:flex flex-col fixed inset-y-0">
         <SidebarContent />
       </aside>
 
       <main className="flex-1 md:ml-64 min-h-screen flex flex-col min-w-0">
         <header className="h-20 bg-slate-900/50 backdrop-blur border-b border-slate-800 sticky top-0 z-30 px-4 md:px-8 flex items-center justify-between shrink-0">
           <div className="flex min-w-0 items-center gap-3">
-            <Link href="/admin/dashboard" className="md:hidden font-serif text-lg font-bold text-amber-500 shrink-0">
-              Sone Gems
+            <Link href="/admin/dashboard" className="md:hidden font-serif text-lg font-bold text-[#efd19b] truncate max-w-28">
+              {shop.name}
             </Link>
             <span className="md:hidden text-slate-700">/</span>
             <h2 className="text-lg font-medium text-slate-200 capitalize truncate">

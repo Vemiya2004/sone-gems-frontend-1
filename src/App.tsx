@@ -1,3 +1,6 @@
+import { useShop } from "@/lib/storeContact";
+import { SelectionProvider } from "@/context/Selections";
+const SavedStones = React.lazy(() => import("@/pages/SavedStones"));
 import { TurnstilePrompt } from "@/components/auth/TurnstilePrompt";
 import { FactorPrompt } from "@/components/auth/FactorPrompt";
 import React from "react";
@@ -16,19 +19,19 @@ import { ProtectedAdminRoute } from "@/components/auth/ProtectedAdminRoute";
 import { ChristmasEffects } from "@/components/shared/ChristmasEffects";
 
 import Home from "@/pages/Home";
-import GemsList from "@/pages/GemsList";
-import GemDetail from "@/pages/GemDetail";
-import Auth from "@/pages/Auth";
-import Cart from "@/pages/Cart";
-import Checkout from "@/pages/Checkout";
-import Profile from "@/pages/Profile";
-import ProfileOrders from "@/pages/ProfileOrders";
-import ProfileOrderDetail from "@/pages/ProfileOrderDetail";
-import About from "@/pages/About";
-import Birthstones from "@/pages/Birthstones";
+const GemsList = React.lazy(() => import("@/pages/GemsList"));
+const GemDetail = React.lazy(() => import("@/pages/GemDetail"));
+const Auth = React.lazy(() => import("@/pages/Auth"));
+const Cart = React.lazy(() => import("@/pages/Cart"));
+const Checkout = React.lazy(() => import("@/pages/Checkout"));
+const Profile = React.lazy(() => import("@/pages/Profile"));
+const ProfileOrders = React.lazy(() => import("@/pages/ProfileOrders"));
+const ProfileOrderDetail = React.lazy(() => import("@/pages/ProfileOrderDetail"));
+const About = React.lazy(() => import("@/pages/About"));
+const Birthstones = React.lazy(() => import("@/pages/Birthstones"));
 import {Education,GemChat} from "./pages/Education";
-import Blog from "@/pages/Blog";
-import Contact from "@/pages/Contact";
+const Blog = React.lazy(() => import("@/pages/Blog"));
+const Contact = React.lazy(() => import("@/pages/Contact"));
 import {
   ShippingPage,
   CertificationPage,
@@ -37,30 +40,31 @@ import {
   TermsOfServicePage,
 } from "@/pages/SupportPages";
 
-import AdminLogin from "@/pages/admin/AdminLogin";
-import AdminDashboard from "@/pages/admin/AdminDashboard";
-import AdminOrders from "@/pages/admin/AdminOrders";
-import AdminAnalytics from "@/pages/admin/AdminAnalytics";
-import AdminAppointments from "@/pages/admin/AdminAppointments";
-import AdminMenu from "@/pages/admin/AdminMenu";
+const AdminLogin = React.lazy(() => import("@/pages/admin/AdminLogin"));
+const AdminDashboard = React.lazy(() => import("@/pages/admin/AdminDashboard"));
+const AdminOrders = React.lazy(() => import("@/pages/admin/AdminOrders"));
+const AdminAnalytics = React.lazy(() => import("@/pages/admin/AdminAnalytics"));
+const AdminAppointments = React.lazy(() => import("@/pages/admin/AdminAppointments"));
+const AdminMenu = React.lazy(() => import("@/pages/admin/AdminMenu"));
 import {ReviewPanel} from "./components/ReviewPanel";
-import AdminBlogs from "@/pages/admin/AdminBlogs";
-import AdminSeason from "@/pages/admin/AdminSeason";
-import AdminRevenue from "@/pages/admin/AdminRevenue";
-import AdminStaff from "@/pages/admin/AdminStaff";
-import AdminSettings from "@/pages/admin/AdminSettings";
+const AdminBlogs = React.lazy(() => import("@/pages/admin/AdminBlogs"));
+const AdminSeason = React.lazy(() => import("@/pages/admin/AdminSeason"));
+const AdminRevenue = React.lazy(() => import("@/pages/admin/AdminRevenue"));
+const AdminStaff = React.lazy(() => import("@/pages/admin/AdminStaff"));
+const AdminSettings = React.lazy(() => import("@/pages/admin/AdminSettings"));
 
 import NotFound from "@/pages/not-found";
 
 function StoreLayout({ children }: { children: React.ReactNode }) {
+  const shop = useShop();
   return (
-    <div className="flex flex-col min-h-[100dvh]">
+    <div className="storefront flex flex-col min-h-[100dvh]">
       <ChristmasEffects />
       <Navbar />
       <main className="flex-1">
         {children}
       </main>
-      <Footer /><GemChat />
+      <Footer />{shop.chat && <GemChat />}
     </div>
   );
 }
@@ -122,6 +126,8 @@ function Router() {
       <Route path="/auth">
         <StoreLayout><Auth /></StoreLayout>
       </Route>
+      <Route path="/wishlist"><StoreLayout><SavedStones kind="wishlist"/></StoreLayout></Route>
+      <Route path="/compare"><StoreLayout><SavedStones kind="compare"/></StoreLayout></Route>
       <Route path="/cart">
         <StoreLayout><Cart /></StoreLayout>
       </Route>
@@ -174,6 +180,19 @@ function Router() {
 
 import { GoogleOAuthProvider } from "@react-oauth/google";
 
+class PageBoundary extends React.Component<React.PropsWithChildren, {failed:boolean}> {
+  state = {failed:false};
+  static getDerivedStateFromError() { return {failed:true}; }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main className="mx-auto max-w-lg px-6 py-24 text-center">
+      <h1 className="text-3xl text-primary">This page couldn’t load</h1>
+      <p className="my-5">Check your connection and reload the page.</p>
+      <button className="bg-primary px-6 py-3 text-white" onClick={()=>window.location.reload()}>Reload page</button>
+    </main>;
+  }
+}
+
 function App() {
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID || "";
 
@@ -184,7 +203,13 @@ function App() {
           <AuthProvider>
             <CartProvider>
               <TooltipProvider>
-                <Router />
+                <SelectionProvider>
+                  <PageBoundary>
+                    <React.Suspense fallback={<div role="status" className="grid min-h-[60vh] place-items-center text-primary">Loading…</div>}>
+                      <Router />
+                    </React.Suspense>
+                  </PageBoundary>
+                </SelectionProvider>
                 <Toaster />
                 <FactorPrompt />
                 <TurnstilePrompt />

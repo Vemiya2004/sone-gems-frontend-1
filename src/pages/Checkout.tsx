@@ -1,3 +1,5 @@
+import { useShop } from "@/lib/storeContact";
+import { PurchaseSummary } from "./Cart";
 import { sessionFetch } from "@/lib/sessionFetch";
 import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -22,6 +24,7 @@ type PaymentFlow = "delivery" | "shop" | null;
 type ShopSubFlow = "pay_now" | "appointment" | null;
 
 export default function Checkout() {
+  const shop = useShop();
   const { items, total, clearCart } = useCart();
   const { user } = useAuth();
   const [, setLocation] = useLocation();
@@ -60,10 +63,11 @@ export default function Checkout() {
   const shippingCost = flow === "delivery" ? (deliveryPayment === "cod" ? 19900 : (total > 100000 ? 0 : 1500)) : 0;
   const finalTotal = total + shippingCost;
 
-  if (items.length === 0 && !successOrder) {
-    setLocation("/cart");
-    return null;
-  }
+  React.useEffect(() => {
+    if (!items.length && !successOrder) setLocation("/cart");
+  }, [items.length, successOrder, setLocation]);
+  React.useEffect(() => { window.scrollTo({ top:0, behavior:"instant" }); },[step]);
+  if (!items.length && !successOrder) return null;
 
   const updateDetail = (key: keyof typeof details) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setDetails(d => ({ ...d, [key]: e.target.value }));
@@ -161,7 +165,7 @@ export default function Checkout() {
   const initiatePayHere = async (order: any, amount: number) => {
     try {
       toast({ title: "Initiating Payment...", description: "Connecting to PayHere secure gateway." });
-      
+
       const baseUrl = import.meta.env.VITE_API_URL || "https://api.sonegems.store";
       const res = await sessionFetch(`${baseUrl}/api/payment/initiate`, {
         method: "POST",
@@ -181,7 +185,7 @@ export default function Checkout() {
       });
 
       if (!res.ok) throw new Error((await res.json()).error || "Failed to initialize payment");
-      
+
       const paymentData = await res.json();
 
       if (!(window as any).payhere) {
@@ -190,7 +194,7 @@ export default function Checkout() {
 
       (window as any).payhere.onCompleted = async function onCompleted(payhereOrderId: string) {
         toast({ title: "Verifying Payment...", description: "Please wait while we confirm your payment." });
-        
+
         let attempts = 0;
         const checkPayment = async () => {
           try {
@@ -236,72 +240,47 @@ export default function Checkout() {
     }
   };
 
-  const stepLabels: Record<string, string[]> = {
-    delivery: ["Delivery", "Details", "Location", "Review"],
-    shop: ["Buy at Shop", "Options", "Details", "Review"],
-  };
+  const labels = step===0 ? ["Method","Details","Options","Review"] : flow==="shop" ? ["Method","Options","Details","Review"] : ["Method","Details","Location","Review"];
 
   return (
-    <div className="min-h-screen bg-muted/10 py-12">
-      <div className="container mx-auto px-4 max-w-4xl">
-        <h1 className="font-serif text-3xl font-bold mb-8 text-center">Secure Checkout</h1>
-
-        {step < 99 && flow && (
-          <div className="flex items-center justify-center mb-10">
-            <div className="flex items-center gap-0">
-              {stepLabels[flow].map((label, i) => (
-                <React.Fragment key={i}>
-                  <div className="flex flex-col items-center">
-                    <div className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-medium transition-colors ${step > i ? "bg-primary text-primary-foreground" : step === i ? "bg-primary text-primary-foreground ring-4 ring-primary/20" : "bg-muted text-muted-foreground"}`}>
-                      {i + 1}
-                    </div>
-                    <span className="text-xs mt-1 text-muted-foreground hidden sm:block">{label}</span>
-                  </div>
-                  {i < stepLabels[flow].length - 1 && (
-                    <div className={`w-12 md:w-20 h-1 mx-1 rounded ${step > i ? "bg-primary" : "bg-muted"}`} />
-                  )}
-                </React.Fragment>
-              ))}
-            </div>
-          </div>
-        )}
-
-        <div className="bg-card border border-border shadow-sm rounded-lg overflow-hidden">
-
+    <div className="checkout-page mx-auto min-h-[70vh] max-w-[1340px] px-4 py-7 md:px-10 md:py-12">
+      {step<99 && <>
+        <h1 className="mb-7 text-4xl text-primary md:text-5xl">Checkout</h1>
+        <ol aria-label="Checkout progress" className="mb-7 flex border-b">
+          {labels.map((label,i)=><li key={i} aria-current={step===i?"step":undefined} className={`flex flex-1 items-center justify-center gap-2 border-b-2 pb-3 text-xs sm:text-sm ${step>=i?"border-primary font-semibold text-primary":"border-transparent text-stone-500"}`}>
+            {step>i?<CheckCircle2 size={16}/>:<span className="hidden sm:inline">{i+1}.</span>}{label}
+          </li>)}
+        </ol>
+      </>}
+      <div className={step<3?"grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-10":"mx-auto max-w-4xl"}>
+        <div className="min-w-0 border bg-white [overflow-wrap:anywhere] [&_input]:min-w-0 [&_input]:h-11">
           {step === 0 && (
-            <div className="p-8 md:p-12">
-              <h2 className="text-2xl font-serif font-bold mb-2">How would you like to order?</h2>
-              <p className="text-muted-foreground mb-8">Choose your preferred payment and delivery method.</p>
+            <div className="p-5 sm:p-8 xl:p-10">
+              <h2 className="text-3xl text-primary mb-2">Delivery or collection?</h2>
+              <p className="text-muted-foreground mb-8">Choose how you would like to receive your gemstones.</p>
 
               <div className="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto">
                 {[
                   {
                     id: "delivery" as const,
                     icon: Truck,
-                    title: "Delivery to Home",
-                    desc: "Choose between Card Payment or Cash On Delivery. Shipping fee applies.",
-                    badge: "Convenient",
+                    title: "Home delivery",
+                    desc: "Pay by card or on delivery. See shipping fees in the next step.",
                   },
                   {
                     id: "shop" as const,
                     icon: Store,
-                    title: "Buy at Shop",
-                    desc: "Pay now to collect or book an appointment to visit our showroom.",
-                    badge: null,
+                    title: "Visit the showroom",
+                    desc: "Pay online for collection or arrange a visit to see the stones first.",
                   },
-                ].map(({ id, icon: Icon, title, desc, badge }) => (
+                ].map(({ id, icon: Icon, title, desc }) => (
                   <button
                     key={id}
                     onClick={() => handleSelectFlow(id)}
-                    className="group text-left flex flex-col items-center text-center rounded-lg border-2 border-muted bg-popover p-6 hover:border-primary hover:bg-primary/5 transition-all relative"
+                    className="group flex flex-col items-start border bg-background p-5 text-left hover:border-primary hover:bg-primary/5 transition-colors relative"
                   >
-                    {badge && (
-                      <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-widest bg-primary text-primary-foreground px-2 py-0.5 rounded-full">
-                        {badge}
-                      </span>
-                    )}
-                    <Icon className="mb-4 h-10 w-10 text-primary" />
-                    <span className="font-semibold text-lg mb-2">{title}</span>
+                    <Icon className="mb-4 h-8 w-8 text-primary stroke-[1.4]" />
+                    <span className="mb-2 flex w-full items-center justify-between gap-1 font-semibold text-primary">{title}<ChevronRight size={16}/></span>
                     <span className="text-sm text-muted-foreground leading-snug">{desc}</span>
                   </button>
                 ))}
@@ -310,82 +289,82 @@ export default function Checkout() {
           )}
 
           {step === 1 && flow === "shop" && (
-            <div className="p-8 md:p-12">
-              <h2 className="text-2xl font-serif font-bold mb-2">How would you like to proceed?</h2>
+            <div className="p-5 sm:p-8 xl:p-10">
+              <h2 className="text-3xl text-primary mb-2">How would you like to proceed?</h2>
               <p className="text-muted-foreground mb-8">Choose to pay now or reserve an appointment to view the gem in person.</p>
 
               <div className="grid md:grid-cols-2 gap-4 max-w-2xl mx-auto mb-8">
                 <button
                   onClick={() => { setShopSubFlow("pay_now"); setStep(2); }}
-                  className="group text-left flex flex-col items-center text-center rounded-lg border-2 border-muted bg-popover p-6 hover:border-primary hover:bg-primary/5 transition-all"
+                  className="group flex flex-col items-start border bg-background p-5 text-left hover:border-primary hover:bg-primary/5 transition-colors"
                 >
-                  <CreditCard className="mb-4 h-10 w-10 text-primary" />
+                  <CreditCard className="mb-4 h-8 w-8 text-primary stroke-[1.4]" />
                   <span className="font-semibold text-lg mb-2">Pay Now</span>
-                  <span className="text-sm text-muted-foreground leading-snug">Pay online now and get your Order ID to collect your item from the shop quickly.</span>
+                  <span className="text-sm text-muted-foreground leading-snug">Use your order ID to collect your purchase in store.</span>
                 </button>
                 <button
                   onClick={() => { setShopSubFlow("appointment"); setStep(2); }}
-                  className="group text-left flex flex-col items-center text-center rounded-lg border-2 border-muted bg-popover p-6 hover:border-primary hover:bg-primary/5 transition-all"
+                  className="group flex flex-col items-start border bg-background p-5 text-left hover:border-primary hover:bg-primary/5 transition-colors"
                 >
-                  <CalendarIcon className="mb-4 h-10 w-10 text-primary" />
+                  <CalendarIcon className="mb-4 h-8 w-8 text-primary stroke-[1.4]" />
                   <span className="font-semibold text-lg mb-2">Book an Appointment</span>
-                  <span className="text-sm text-muted-foreground leading-snug">Reserve the item without payment. Come to our shop, view the gem, and pay in person.</span>
+                  <span className="text-sm text-muted-foreground leading-snug">Choose a date and time to view the stone and pay in person.</span>
                 </button>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button type="button" variant="outline" onClick={() => { setStep(0); setShopSubFlow(null); }}>Back</Button>
               </div>
             </div>
           )}
 
           {step === 1 && flow === "delivery" && (
-            <form onSubmit={e => { e.preventDefault(); setStep(2); }} className="p-8 md:p-12">
-              <h2 className="text-2xl font-serif font-bold mb-6">Customer Details</h2>
+            <form onSubmit={e => { e.preventDefault(); setStep(2); }} className="p-5 sm:p-8 xl:p-10">
+              <h2 className="text-3xl text-primary mb-6">Customer Details</h2>
               <div className="grid md:grid-cols-2 gap-5 mb-8">
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="fullName">Full Name *</Label>
                   <Input id="fullName" required value={details.fullName} onChange={updateDetail("fullName")} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Email Address *</Label>
-                  <Input type="email" required value={details.email} onChange={updateDetail("email")} />
+                  <Label htmlFor="email">Email Address *</Label>
+                  <Input id="email" type="email" required value={details.email} onChange={updateDetail("email")} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Primary Phone *</Label>
-                  <Input required value={details.phone1} onChange={updateDetail("phone1")} placeholder="+94 7X XXX XXXX" />
+                  <Label htmlFor="phone1">Primary Phone *</Label>
+                  <Input id="phone1" type="tel" required value={details.phone1} onChange={updateDetail("phone1")} placeholder="+94 7X XXX XXXX" />
                 </div>
                 <div className="space-y-2">
-                  <Label>Secondary Phone</Label>
-                  <Input value={details.phone2} onChange={updateDetail("phone2")} />
+                  <Label htmlFor="phone2">Secondary Phone</Label>
+                  <Input id="phone2" type="tel" value={details.phone2} onChange={updateDetail("phone2")} />
                 </div>
                 <div className="space-y-2">
-                  <Label>WhatsApp Number</Label>
-                  <Input value={details.whatsapp} onChange={updateDetail("whatsapp")} placeholder="+94 7X XXX XXXX" />
+                  <Label htmlFor="whatsapp">WhatsApp Number</Label>
+                  <Input id="whatsapp" type="tel" value={details.whatsapp} onChange={updateDetail("whatsapp")} placeholder="+94 7X XXX XXXX" />
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <Label>Address Line 1 *</Label>
-                  <Input required value={details.address} onChange={updateDetail("address")} />
+                  <Label htmlFor="address">Address Line 1 *</Label>
+                  <Input id="address" required value={details.address} onChange={updateDetail("address")} />
                 </div>
                 <div className="space-y-2 md:col-span-2">
-                  <Label>Address Line 2 (Optional)</Label>
-                  <Input value={details.addressLine2} onChange={updateDetail("addressLine2")} />
+                  <Label htmlFor="addressLine2">Address Line 2 (Optional)</Label>
+                  <Input id="addressLine2" value={details.addressLine2} onChange={updateDetail("addressLine2")} />
                 </div>
                 <div className="space-y-2">
-                  <Label>City *</Label>
-                  <Input required value={details.city} onChange={updateDetail("city")} />
+                  <Label htmlFor="city">City *</Label>
+                  <Input id="city" required value={details.city} onChange={updateDetail("city")} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Postal Code *</Label>
-                  <Input required value={details.postalCode} onChange={updateDetail("postalCode")} />
+                  <Label htmlFor="postalCode">Postal Code *</Label>
+                  <Input id="postalCode" required value={details.postalCode} onChange={updateDetail("postalCode")} />
                 </div>
-                
+
                 <div className="space-y-4 md:col-span-2 mt-4 pt-4 border-t border-border">
                   <h3 className="font-semibold text-lg">Payment Method</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <button
                       type="button"
-                      onClick={() => setDeliveryPayment("card")}
-                      className={`flex flex-col items-start p-4 rounded-lg border-2 text-left transition-all ${deliveryPayment === "card" ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`}
+                      aria-pressed={deliveryPayment==="card"} onClick={() => setDeliveryPayment("card")}
+                      className={`flex flex-col items-start p-4 border text-left transition-all ${deliveryPayment === "card" ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`}
                     >
                       <CreditCard className="h-6 w-6 mb-2 text-primary" />
                       <span className="font-semibold">Card Payment</span>
@@ -393,8 +372,8 @@ export default function Checkout() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setDeliveryPayment("cod")}
-                      className={`flex flex-col items-start p-4 rounded-lg border-2 text-left transition-all ${deliveryPayment === "cod" ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`}
+                      aria-pressed={deliveryPayment==="cod"} onClick={() => setDeliveryPayment("cod")}
+                      className={`flex flex-col items-start p-4 border text-left transition-all ${deliveryPayment === "cod" ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`}
                     >
                       <Banknote className="h-6 w-6 mb-2 text-primary" />
                       <span className="font-semibold">Cash On Delivery</span>
@@ -403,7 +382,7 @@ export default function Checkout() {
                   </div>
                 </div>
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button type="button" variant="outline" onClick={() => setStep(0)}>Back</Button>
                 <Button type="submit" size="lg">Continue <ChevronRight className="ml-2 h-4 w-4" /></Button>
               </div>
@@ -411,39 +390,39 @@ export default function Checkout() {
           )}
 
           {step === 2 && flow === "shop" && (
-            <form onSubmit={e => { e.preventDefault(); setStep(3); }} className="p-8 md:p-12">
-              <h2 className="text-2xl font-serif font-bold mb-6">Your Details</h2>
+            <form onSubmit={e => { e.preventDefault(); setStep(3); }} className="p-5 sm:p-8 xl:p-10">
+              <h2 className="text-3xl text-primary mb-6">Your Details</h2>
               <div className="grid md:grid-cols-2 gap-5 mb-8">
                 <div className="space-y-2 md:col-span-2">
-                  <Label>Full Name *</Label>
-                  <Input required value={details.fullName} onChange={updateDetail("fullName")} />
+                  <Label htmlFor="fullName">Full Name *</Label>
+                  <Input id="fullName" required value={details.fullName} onChange={updateDetail("fullName")} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Email Address *</Label>
-                  <Input type="email" required value={details.email} onChange={updateDetail("email")} />
+                  <Label htmlFor="email">Email Address *</Label>
+                  <Input id="email" type="email" required value={details.email} onChange={updateDetail("email")} />
                 </div>
                 <div className="space-y-2">
-                  <Label>Phone Number *</Label>
-                  <Input required value={details.phone1} onChange={updateDetail("phone1")} placeholder="+94 7X XXX XXXX" />
+                  <Label htmlFor="phone1">Phone Number *</Label>
+                  <Input id="phone1" type="tel" required value={details.phone1} onChange={updateDetail("phone1")} placeholder="+94 7X XXX XXXX" />
                 </div>
-                
+
                 {shopSubFlow === "appointment" && (
                   <>
                     <div className="space-y-2 md:col-span-2 mt-4 pt-4 border-t border-border">
                       <h3 className="font-semibold text-lg">Appointment Details</h3>
                     </div>
                     <div className="space-y-2">
-                      <Label>Preferred Date *</Label>
-                      <Input type="date" required min={new Date().toISOString().split('T')[0]} value={details.appointmentDate} onChange={updateDetail("appointmentDate")} />
+                      <Label htmlFor="appointmentDate">Preferred Date *</Label>
+                  <Input id="appointmentDate" type="date" required min={new Date().toISOString().split('T')[0]} value={details.appointmentDate} onChange={updateDetail("appointmentDate")} />
                     </div>
                     <div className="space-y-2">
-                      <Label>Preferred Time *</Label>
-                      <Input type="time" required value={details.appointmentTime} onChange={updateDetail("appointmentTime")} />
+                      <Label htmlFor="appointmentTime">Preferred Time *</Label>
+                  <Input id="appointmentTime" type="time" required value={details.appointmentTime} onChange={updateDetail("appointmentTime")} />
                     </div>
                   </>
                 )}
               </div>
-              <div className="flex justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button type="button" variant="outline" onClick={() => setStep(1)}>Back</Button>
                 <Button type="submit" size="lg">Continue <ChevronRight className="ml-2 h-4 w-4" /></Button>
               </div>
@@ -451,8 +430,8 @@ export default function Checkout() {
           )}
 
           {step === 2 && flow === "delivery" && (
-            <div className="p-6 sm:p-8 md:p-12">
-              <h2 className="text-2xl font-serif font-bold mb-2">Confirm Delivery Location</h2>
+            <div className="p-5 sm:p-8 xl:p-10">
+              <h2 className="text-3xl text-primary mb-2">Confirm Delivery Location</h2>
               <p className="text-muted-foreground mb-6">
                 Search for your area or tap on the map to pin your exact delivery location.
               </p>
@@ -495,8 +474,8 @@ export default function Checkout() {
           )}
 
           {((step === 3 && flow === "delivery") || (step === 3 && flow === "shop")) && (
-            <div className="p-8 md:p-12">
-              <h2 className="text-2xl font-serif font-bold mb-6">Review Your Order</h2>
+            <div className="p-5 sm:p-8 xl:p-10">
+              <h2 className="text-3xl text-primary mb-6">Review Your Order</h2>
 
               <div className="grid md:grid-cols-2 gap-10 mb-8">
                 <div>
@@ -519,11 +498,11 @@ export default function Checkout() {
                   <h3 className="font-semibold text-base mt-6 mb-3 pb-2 border-b">Payment Method</h3>
                   <div className="flex items-center gap-3 text-sm font-medium">
                     {flow === "delivery" && deliveryPayment === "card" && <><CreditCard className="h-4 w-4 text-primary" /> Card Payment (Delivery)</>}
-                    {flow === "delivery" && deliveryPayment === "cod" && <><Banknote className="h-4 w-4 text-primary" /> Cash On Delivery (Rs. 19,900)</>}
+                    {flow === "delivery" && deliveryPayment === "cod" && <><Banknote className="h-4 w-4 text-primary" /> Cash on delivery · Rs. 19,900 shipping</>}
                     {flow === "shop" && shopSubFlow === "pay_now" && <><CreditCard className="h-4 w-4 text-primary" /> Card via PayHere (Shop Pickup)</>}
                     {flow === "shop" && shopSubFlow === "appointment" && <><Store className="h-4 w-4 text-primary" /> Pay at Shop (In Person)</>}
                   </div>
-                  
+
                   {flow === "shop" && shopSubFlow === "appointment" && (
                     <>
                       <h3 className="font-semibold text-base mt-6 mb-3 pb-2 border-b">Appointment</h3>
@@ -535,11 +514,11 @@ export default function Checkout() {
                   )}
                 </div>
 
-                <div className="bg-muted/30 p-5 rounded-md border border-border">
+                <div className="bg-background p-4 border border-border">
                   <h3 className="font-semibold text-base mb-4 pb-2 border-b">{t("Order Summary")}</h3>
                   <div className="space-y-3 mb-4">
                     {items.map(item => (
-                      <div key={item.gemId} className="flex justify-between text-sm">
+                      <div key={item.gemId} className="flex justify-between gap-3 text-sm">
                         <span>{item.quantity}× {item.name}</span>
                         <span className="font-medium">{formatCurrency(item.price * item.quantity)}</span>
                       </div>
@@ -547,12 +526,12 @@ export default function Checkout() {
                   </div>
                   <Separator className="my-3" />
                   <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <span className="text-muted-foreground">{t("Subtotal")}</span>
                       <span>{formatCurrency(total)}</span>
                     </div>
                     {flow === "delivery" && (
-                      <div className="flex justify-between">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
                         <span className="text-muted-foreground">{t("Shipping")}</span>
                         <span>{shippingCost === 0 ? t("Free") : formatCurrency(shippingCost)}</span>
                       </div>
@@ -560,16 +539,17 @@ export default function Checkout() {
                   </div>
                   <Separator className="my-3" />
                   <div className="flex justify-between text-lg font-bold">
-                    <span>{t("Total")}</span>
+                    <span>{shopSubFlow==="appointment"?"Item value":t("Total")}</span>
                     <span className="text-primary">{formatCurrency(finalTotal)}</span>
                   </div>
                 </div>
               </div>
 
+              {shopSubFlow==="appointment" && <p className="mb-4 text-sm text-primary">No payment due when booking.</p>}
               {((flow === "delivery" && deliveryPayment === "card") || (flow === "shop" && shopSubFlow === "pay_now")) && (
                 <p className="text-sm text-muted-foreground">Card orders reserve stock for 30 minutes. If payment is pending, check My Orders before trying again.</p>
               )}
-              <div className="flex justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <Button variant="outline" onClick={() => {
                   if (flow === "delivery") setStep(2);
                   else setStep(2);
@@ -578,54 +558,46 @@ export default function Checkout() {
                   size="lg"
                   onClick={handleCreateOrder}
                   disabled={paying || createOrderMutation.isPending}
-                  className="px-8"
+                  className="px-4"
                 >
                   {paying || createOrderMutation.isPending ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</>
-                  ) : flow === "shop" ? (
-                    "Send Order"
-                  ) : (
-                    "Proceed to Payment"
-                  )}
+                  ) : flow==="shop" && shopSubFlow==="appointment" ? "Request appointment" : flow==="delivery" && deliveryPayment==="cod" ? "Place order" : "Proceed to payment"}
                 </Button>
               </div>
             </div>
           )}
 
           {step === 99 && successOrder && (
-            <div className="p-12 md:p-20 flex flex-col items-center justify-center text-center">
+            <div className="p-5 md:p-14 flex flex-col items-center justify-center text-center">
               <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
                 transition={{ type: "spring", stiffness: 200, damping: 20 }}
                 className="mb-8 relative"
               >
-                <div className="absolute inset-0 rounded-full bg-green-100 scale-150 animate-ping opacity-20" />
-                <CheckCircle2 className="h-24 w-24 text-green-500 relative z-10" />
+                <div className="absolute inset-0 rounded-full bg-primary/5" />
+                <CheckCircle2 className="h-16 w-16 text-primary relative z-10" />
               </motion.div>
 
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
                 <h2 className="text-3xl font-serif font-bold mb-3">
-                  {flow === "shop" ? "Order Sent!" : "Order Placed Successfully!"}
+                  {shopSubFlow==="appointment" ? "Appointment requested" : "Order received"}
                 </h2>
                 <p className="text-muted-foreground mb-4 max-w-md">
                   {flow === "shop"
-                    ? "Your order reservation has been sent. Visit our showroom to complete your purchase."
-                    : "Thank you for choosing Sone Gems. Your order has been received and is being processed."}
+                    ? "Keep your reference number for your showroom visit."
+                    : "Thank you for choosing " + shop.name + ". Your order has been received and is being processed."}
                 </p>
 
-                <div className="inline-flex items-center gap-3 bg-muted border border-border rounded-lg px-6 py-3 mb-8">
+                <div className="inline-flex flex-wrap items-center gap-3 bg-muted border border-border rounded-lg px-6 py-3 mb-8">
                   <span className="text-sm text-muted-foreground">
                     {shopSubFlow === "appointment" ? "Appointment ID:" : "Order ID:"}
                   </span>
                   <span className="font-mono font-bold text-primary text-lg">{successOrder.orderId}</span>
                 </div>
 
-                {((flow === "delivery") || (flow === "shop" && shopSubFlow === "pay_now")) && (
-                  <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-md mb-8 max-w-md text-sm mx-auto">
-                    <strong>PayHere Payment:</strong> In production, you would now be redirected to the PayHere secure payment gateway to complete your payment.
-                  </div>
-                )}
+
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Button asChild variant="outline" size="lg">
@@ -639,6 +611,7 @@ export default function Checkout() {
             </div>
           )}
         </div>
+        {step<3 && <PurchaseSummary checkout shipping={step===0?undefined:shippingCost} appointment={flow==="shop" && shopSubFlow==="appointment"}/>}
       </div>
     </div>
   );

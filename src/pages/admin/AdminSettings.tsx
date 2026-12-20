@@ -1,3 +1,4 @@
+import { StoreEditor } from "./StoreEditor";
 import { ActivityLog } from "./ActivityLog";
 import { FactorSettings } from "@/components/auth/FactorPrompt";
 import React, { useState } from "react";
@@ -34,11 +35,12 @@ export default function AdminSettings() {
 
   return (
     <AdminLayout>
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-100">System Settings</h1>
+      <div className="sr-only">
+        <h1 className="text-2xl font-bold text-slate-100">Settings</h1>
       </div>
 
-      <div className="grid md:grid-cols-2 gap-6">
+      {isAdmin && <StoreEditor />}
+      <div className="grid xl:grid-cols-2 gap-6">
         <FactorSettings />
         {isAdmin && <ActivityLog />}
         <Card className="bg-slate-900 border-slate-800">

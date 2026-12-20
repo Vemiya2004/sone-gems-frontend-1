@@ -1,3 +1,4 @@
+import { useShop } from "@/lib/storeContact";
 import {useEffect,useState} from "react"
 import stones from "../stones.json"
 import {Link} from "wouter"
@@ -7,24 +8,25 @@ import {useFormatCurrency} from "@/hooks/useFormatCurrency"
 
 const list=[...stones].sort((a,b)=>a.name.localeCompare(b.name))
 export function Education(){
+  const shop = useShop();
  useEffect(()=>{
    const original=document.title
-   document.title="Gemstones A–Z | Sone Gems"
+   document.title="Gemstones A–Z | "+shop.name
    return ()=>{ document.title=original }
- },[])
+ },[shop.name])
  const [q,set]=useState("")
  const [letter,pick]=useState("")
  const results=list.filter(s=>s.name.startsWith(letter)&&s.name.toLowerCase().includes(q.trim().toLowerCase()))
- return <section className="container mx-auto px-5 py-16">
- <p className="uppercase tracking-widest text-xs text-primary">Educational · Sone Gems</p>
- <h1 className="my-4 font-serif text-5xl">Gemstones A–Z</h1>
- <p>Explore gem materials, varieties and minerals. Reference images may show rough specimens.</p>
- <input type="search" aria-label="Search gemstone names" className="my-6 w-full max-w-md rounded-full border px-5 py-3" placeholder="Search by name" value={q} onChange={e=>{set(e.target.value);pick("")}}/>
- <div className="flex flex-wrap gap-1">{["",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=><button key={l} disabled={!list.some(s=>s.name.startsWith(l))} aria-pressed={l===letter} className="rounded-full min-w-9 p-2 disabled:opacity-30 aria-pressed:bg-primary aria-pressed:text-white" onClick={()=>{pick(l);set("")}}>{l||"All"}</button>)}</div>
- <p className="my-5">{results.length} entries · Descriptions from Wikipedia contributors, <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. See each photo for credit and licence.</p>
- <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">{results.map(s=><article key={s.name} className="overflow-hidden rounded-xl border bg-white">
- <a href={s.file}><img loading="lazy" referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-contain bg-stone-100" alt={s.name} src={s.img}/></a>
- <div className="p-5"><h2 className="text-2xl font-semibold">{s.name}</h2><p className="my-3">{s.detail}</p>
+ return <section className="mx-auto max-w-[1380px] px-5 py-10 md:px-10 md:py-16">
+ <div className="flex flex-wrap items-end justify-between gap-5 border-b pb-7"><div>
+ <h1 className="mb-3 text-primary text-5xl lg:text-6xl">Gemstones A–Z</h1>
+ <p className="text-stone-600">Browse minerals and gem varieties. Some photos show rough specimens.</p></div>
+ <input type="search" aria-label="Search gemstone names" className="w-full max-w-sm bg-white border px-4 py-3" placeholder="Search by name" value={q} onChange={e=>{set(e.target.value);pick("")}}/></div>
+ <div className="flex flex-wrap gap-1 mt-5 text-sm">{["",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(l=><button key={l} disabled={!list.some(s=>s.name.startsWith(l))} aria-pressed={l===letter} className="rounded-sm min-w-9 min-h-10 enabled:hover:ring-1 p-2 disabled:opacity-30 aria-pressed:bg-primary aria-pressed:text-white" onClick={()=>{pick(l);set("")}}>{l||"All"}</button>)}</div>
+ <p className="my-6 text-sm text-stone-600">{results.length} entries · Descriptions from Wikipedia contributors, <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. See each photo for credit and licence.</p> {!results.length && <div className="py-12 text-center">No gemstones found. <button className="underline text-primary" onClick={()=>{set("");pick("")}}>Clear search</button></div>}
+ <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{results.map(s=><article key={s.name} className="overflow-hidden border-b [overflow-wrap:anywhere]">
+ <a href={s.file}><img loading="lazy" onError={e=>{e.currentTarget.hidden=true}} referrerPolicy="no-referrer" className="aspect-[4/3] w-full object-contain bg-stone-100" alt={s.name} src={s.img}/></a>
+ <div className="py-5"><h2 className="text-2xl font-serif text-primary">{s.name}</h2><p className="my-3 text-sm leading-6">{s.detail}</p>
  <a className="underline" href={s.url}>Read more ↗</a> <p className="mt-3 text-xs break-words text-stone-600"><a className="underline" href={s.file}>Photo · {s.credit||"Wikimedia Commons"}</a> · <a className="underline" href={s.terms?.startsWith("https://")?s.terms:s.file}>{s.license}</a></p></div></article>)}</div></section>
 }
 
@@ -48,8 +50,9 @@ function Answers(){
  <Link href="/educational" className="underline">Gem guide</Link> · <Link href="/contact" className="underline">Contact us</Link></>
 }
 export function GemChat(){
+  const shop = useShop();
  const [open,toggle]=useState(false)
  return <aside className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-3">
- {open&&<section className="max-h-[65dvh] w-[min(22rem,90vw)] overflow-auto rounded-2xl border bg-white p-5 text-sm text-green-950 shadow-xl"><h2 className="mb-3 text-xl font-semibold">Sone Gems · Quick help</h2><Answers/></section>}
+ {open&&<section className="max-h-[65dvh] w-[min(22rem,90vw)] overflow-auto rounded-2xl border bg-white p-5 text-sm text-green-950 shadow-xl"><h2 className="mb-3 text-xl font-semibold">{shop.name} · Quick help</h2><Answers/></section>}
  <button aria-label={open?"Close chat":"Open gem chat"} aria-expanded={open} className="rounded-full border-2 border-amber-300 bg-primary p-4 text-white shadow-lg" onClick={()=>toggle(!open)}>{open?<X/>:<MessageCircle/>}</button></aside>
 }
