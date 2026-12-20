@@ -1,0 +1,1 @@
+import{c as e,l as t,m as n}from"./utils-DUPeRXSx.js";var r=n(t(),1);e();var i=r.createContext(void 0);function a(e){let t=r.useContext(i);return e||t||`ltr`}export{a as t};
