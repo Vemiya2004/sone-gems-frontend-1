@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import React, { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -123,7 +124,7 @@ export default function Blog() {
                       className="relative aspect-[16/9] overflow-hidden cursor-pointer"
                       onClick={() => openStory(post)}
                     >
-                      <img
+                      <StoreImage sizes="(min-width: 768px) 560px, 100vw" loading="lazy"
                         src={coverImage}
                         alt={post.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -254,7 +255,7 @@ export default function Blog() {
                               : "border-transparent opacity-60 hover:opacity-100"
                           }`}
                         >
-                          <img src={imgUrl} alt="" className="w-full h-full object-cover" />
+                          <StoreImage sizes="96px" src={imgUrl} alt="" className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>

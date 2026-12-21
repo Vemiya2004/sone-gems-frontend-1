@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import { getGetOrderQueryKey } from "@/api-client";
 import React from "react";
 import { useParams, Link, useLocation } from "wouter";
@@ -76,7 +77,7 @@ export default function ProfileOrderDetail() {
                 {order.items.map((item, i) => (
                   <div key={i} className="p-3 flex flex-wrap items-center gap-3 sm:p-5">
                     <div className="w-16 h-16 bg-muted rounded border border-border overflow-hidden shrink-0">
-                      {item.image && <img src={item.image} alt={item.name} className="w-full h-full object-cover" />}
+                      {item.image && <StoreImage sizes="96px" src={item.image} alt={item.name} className="w-full h-full object-cover" />}
                     </div>
                     <div className="flex-1">
                       <Link href={`/gems/${item.gemId}`} className="font-medium hover:text-primary transition-colors line-clamp-1">

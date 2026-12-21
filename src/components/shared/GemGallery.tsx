@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, Expand, Gem as Stone, Play, ZoomIn, ZoomOut } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -22,7 +23,8 @@ export function GemGallery({ gem }: { gem: Gem }) {
     ? <div className="grid size-full place-content-center">Media unavailable</div>
     : item.video
       ? <video className="size-full object-contain" key={item.src} src={item.src} controls playsInline preload="metadata" onError={error} />
-      : <img className="size-full object-contain" src={item.src} alt={gem.name + ", view " + (index+1)} onError={error}/>;
+      : open ? <img className="size-full object-contain" src={item.src} alt={gem.name + ", view " + (index+1)} onError={error}/>
+      : <StoreImage sizes="(min-width: 768px) 50vw, 100vw" fetchPriority="high" className="size-full object-contain" src={item.src} alt={gem.name + ", view " + (index+1)} onError={error}/>;
   const arrows = media.length > 1 && <>
     <button aria-label="Previous view" className="grid size-10 place-items-center rounded-full bg-white/95 text-primary shadow-sm" onClick={()=>select(index-1)}><ChevronLeft size={19}/></button>
     <span className="text-sm tabular-nums" aria-live="polite">{index+1} / {media.length}</span>
@@ -37,7 +39,7 @@ export function GemGallery({ gem }: { gem: Gem }) {
       {media.length>1 && <div className="mt-3 flex items-center justify-between gap-3">
         <div className="flex min-w-0 gap-2 overflow-x-auto">
           {media.map((m,i)=><button key={i} aria-label={m.video ? "Show video" : "Show photo "+(i+1)} aria-pressed={i===index} onClick={()=>select(i)} className="grid size-14 shrink-0 place-items-center border border-transparent bg-muted p-0.5 aria-pressed:border-primary md:size-16">
-            {m.video ? <Play size={20}/> : <img className="size-full object-cover" src={m.src} alt=""/>}
+            {m.video ? <Play size={20}/> : <StoreImage sizes="64px" loading="lazy" className="size-full object-cover" src={m.src} alt=""/>}
           </button>)}
         </div>
         <div className="hidden shrink-0 items-center gap-2 lg:flex">{arrows}</div>

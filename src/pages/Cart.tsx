@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import { Link } from "wouter";
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -16,7 +17,7 @@ export function PurchaseSummary({shipping,checkout=false,appointment=false}:{shi
     </div>
     {checkout && <ul className="space-y-4 border-b py-5">
       {items.map(item=><li key={item.gemId} className="flex items-center gap-3 text-sm">
-        {item.image && <img src={item.image} alt="" className="size-14 shrink-0 object-cover"/>}
+        {item.image && <StoreImage sizes="144px" loading="lazy" src={item.image} alt="" className="size-14 shrink-0 object-cover"/>}
         <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">{item.name}<div className="mt-1 text-xs text-stone-600">Qty {item.quantity}</div></div>
         <span className="font-semibold">{format(item.price*item.quantity)}</span>
       </li>)}
@@ -54,7 +55,7 @@ export default function Cart() {
       <ul className="min-w-0 divide-y border-y">
         {items.map(item=><li key={item.gemId} className="flex items-start gap-4 py-5 sm:gap-6 sm:py-7">
           <Link href={"/gems/"+item.gemId} aria-label={"View "+item.name} className="grid size-20 shrink-0 place-items-center bg-muted min-[375px]:size-24 sm:size-36">
-            {item.image?<img src={item.image} alt="" className="size-full object-cover"/>:<ShoppingBag/>}
+            {item.image?<StoreImage sizes="144px" loading="lazy" src={item.image} alt="" className="size-full object-cover"/>:<ShoppingBag/>}
           </Link>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-baseline justify-between gap-1 sm:gap-4">

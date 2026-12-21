@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import React, { useMemo, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { listGems, useGetGemCategories, Gem } from "@/api-client";
@@ -417,7 +418,7 @@ export default function GemsList() {
         {COLLECTION_TILES.map(tile =>
           <Link key={tile.name} href={tile.href} className="group">
             <div className="aspect-[5/4] overflow-hidden bg-muted md:aspect-[1.55]">
-              <img src={tile.image} alt="" className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"/>
+              <StoreImage sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw" loading="lazy" src={tile.image} alt="" className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-105"/>
             </div>
             <span className="mt-3 flex items-center justify-between font-serif text-xl font-semibold text-primary sm:text-3xl">{tile.name}<ArrowRight size={17}/></span>
           </Link>)}

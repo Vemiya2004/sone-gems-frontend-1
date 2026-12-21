@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import { useState, useLayoutEffect } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Heart, Scale, X } from "lucide-react";
@@ -36,7 +37,7 @@ function Comparison({gems}:{gems:Gem[]}) {
             {gems.map(g=><th key={g.id} scope="col" className="relative border-l p-2 align-top md:p-5">
               <button aria-label={"Remove from comparison: "+g.name} className="absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-white text-primary shadow-sm md:right-6 md:top-6" onClick={()=>toggle("compare",g.id)}><X size={16}/></button>
               <Link href={"/gems/"+g.id} className="block hover:underline">
-                {g.images?.[0] && <img className="mb-3 aspect-square w-full bg-muted object-cover md:aspect-[1.45]" src={g.images[0]} alt=""/>}
+                {g.images?.[0] && <StoreImage sizes="(min-width: 960px) 320px, 48vw" className="mb-3 aspect-square w-full bg-muted object-cover md:aspect-[1.45]" src={g.images[0]} alt=""/>}
                 <span className="font-serif text-lg font-semibold leading-tight text-primary md:text-2xl">{g.name}</span>
               </Link>
               <SaveStone gem={g}/>

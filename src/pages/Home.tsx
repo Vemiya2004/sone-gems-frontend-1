@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import React, { useEffect, useState } from "react";
 import {ReviewPanel} from "../components/ReviewPanel";
 import { Link } from "wouter";
@@ -131,7 +132,7 @@ export default function Home() {
             {heroSlides.map((slide, index) => (
               <CarouselItem key={slide.id} className="pl-0" aria-hidden={index !== activeSlide}>
                 <Link href={slide.href} tabIndex={-1} className="block relative h-[475px] md:h-[clamp(420px,36vw,600px)]">
-                  <img src={slide.image} alt={slide.alt} loading={index ? "lazy" : "eager"}
+                  <StoreImage sizes="(max-width: 767px) 800px, 100vw" fetchPriority={index === activeSlide ? "high" : "low"} src={slide.image} alt={slide.alt} loading={index ? "lazy" : "eager"}
                     className={slide.id === "sapphire" ? "absolute right-0 top-0 w-full h-[62%] object-cover md:h-full md:w-[62%]" : "w-full h-full object-cover"} />
                   <div className="absolute inset-0 bg-[linear-gradient(0deg,#031b15_0%,#031b15_39%,transparent_67%)] md:bg-[linear-gradient(90deg,#031b15_5%,#031b15_38%,transparent_66%)]" />
                 </Link>
@@ -173,7 +174,7 @@ export default function Home() {
           {categories.map(cat => (
             <Link key={cat.name} href={`/gems?category=${encodeURIComponent(cat.name)}`} className="group text-center">
               <div className="mx-auto aspect-square max-w-40 overflow-hidden rounded-full">
-                <img src={cat.image} alt="" className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+                <StoreImage sizes="(max-width: 600px) 29vw, 160px" src={cat.image} alt="" className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-110" loading="lazy" />
               </div>
               <span className="mt-3 block text-sm font-medium group-hover:underline underline-offset-4 md:text-base">{cat.name}</span>
             </Link>
@@ -222,7 +223,7 @@ export default function Home() {
                       <CarouselItem key={banner.id} className="pl-0 basis-full">
                         <Link href={getBannerHref(banner)} className="block group">
                           <div className="relative w-full aspect-[16/6] min-h-[180px] max-h-[380px] rounded-xl overflow-hidden border border-border shadow-md bg-muted">
-                            <img
+                            <StoreImage loading="lazy" sizes="100vw"
                               src={banner.image}
                               alt={banner.linkedCategory ? `${banner.linkedCategory} offer` : "Special offer banner"}
                               className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500"
@@ -338,7 +339,7 @@ export default function Home() {
       )}
 
       <section className="grid bg-primary text-white md:grid-cols-2">
-        <img src="/images/banner3.png" loading="lazy" alt="Inspecting the cut of a green gemstone" className="h-full max-h-[490px] w-full object-cover" />
+        <StoreImage sizes="(min-width: 768px) 50vw, 100vw" src="/images/banner3.png" loading="lazy" alt="Inspecting the cut of a green gemstone" className="h-full max-h-[490px] w-full object-cover" />
         <div className="max-w-xl self-center px-6 py-12 md:px-[12%] md:py-20">
           <h2 className="text-4xl md:text-5xl">The art of cutting</h2>
           <p className="mt-5 leading-7 text-white/85">Before the first cut, a gem cutter turns the rough stone in the light. The direction of its colour and the position of tiny inclusions help determine its final shape.</p>

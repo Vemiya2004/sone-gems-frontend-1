@@ -1,3 +1,4 @@
+import { StoreImage } from "@/components/shared/StoreImage";
 import { SaveStone, CompareStone } from "@/components/shared/StoneActions";
 import { useState } from "react";
 import { Link } from "wouter";
@@ -11,20 +12,22 @@ export function sellingPrice(gem: Gem) {
 }
 
 function Photo({ gem, hover = false }: { gem: Gem; hover?: boolean }) {
+
   const [failed, setFailed] = useState<string[]>([]);
   const [first, second] = (gem.images ?? []).filter(src => src && !failed.includes(src));
   if (!first) return <div className="grid size-full place-items-center bg-[#f2f0eb] text-primary"><Stone aria-label="Photo unavailable" size={32}/></div>;
   return (
     <div className="relative size-full overflow-hidden bg-[#f2f0eb]">
-      <img src={first} alt={gem.name} loading="lazy" onError={() => setFailed(old => [...old, first])}
+      <StoreImage sizes={hover ? "(min-width: 1024px) 25vw, 50vw" : "420px"} src={first} alt={gem.name} loading="lazy" onError={() => setFailed(old => [...old, first])}
         className="size-full object-cover motion-safe:transition-transform duration-500 group-hover:scale-105" />
-      {hover && second && <img src={second} alt="" loading="lazy" onError={() => setFailed(old => [...old, second])}
+      {hover && second && <StoreImage sizes="(min-width: 1024px) 25vw, 50vw" fetchPriority="low" src={second} alt="" loading="lazy" onError={() => setFailed(old => [...old, second])}
         className="absolute inset-0 size-full object-cover opacity-0 motion-safe:transition-opacity duration-300 [@media(hover:hover)]:group-hover:opacity-100" />}
     </div>
   );
 }
 
 export function GemCard({ gem, list = false, onAdd }: { gem: Gem; list?: boolean; onAdd?: () => void }) {
+  const [hovered, setHovered] = useState(false);
   const format = useFormatCurrency();
   const price = sellingPrice(gem);
   const badge = gem.soldOut ? "Sold out" : price < gem.price ? Math.round(100 * (1 - price / gem.price)) + "% off" : gem.isFeatured ? "Featured" : "";
@@ -39,10 +42,10 @@ export function GemCard({ gem, list = false, onAdd }: { gem: Gem; list?: boolean
     </div>
   );
   return (
-    <article className="group relative flex h-full min-w-0 flex-col border border-border bg-white transition-colors hover:border-[#b89554]">
+    <article onPointerEnter={e=>{if(e.pointerType==="mouse") setHovered(true)}} className="group relative flex h-full min-w-0 flex-col border border-border bg-white transition-colors hover:border-[#b89554]">
       <div className={list ? "flex flex-1 items-center" : "flex flex-1 flex-col"}>
         <div className={list ? "relative aspect-square w-[35%] max-w-52 shrink-0" : "relative aspect-square w-full"}>
-          <Photo gem={gem} hover/>
+          <Photo gem={gem} hover={hovered}/>
           <div className="absolute right-1.5 top-1.5"><SaveStone gem={gem} icon/></div>
           {badge && <span className="absolute left-1 top-2 max-w-[calc(100%-48px)] truncate bg-[#003c2e] px-2 py-1 text-[11px] font-medium text-white">{badge}</span>}
         </div>
