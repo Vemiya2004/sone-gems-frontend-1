@@ -25,31 +25,25 @@ writeFileSync(join(root,"educational/index.html"),guide);
 // Only create public product entry points. Prices and availability stay live.
 if (process.env.VITE_API_URL === "https://api.sonegems.store") {
   const ids = new Set();
-  let pages = 1;
-  for (let page = 1; page <= pages; page++) {
-    let data;
-    for (let attempt = 0; attempt < 3; attempt++) {
-      try {
-        const response = await fetch(`https://api.sonegems.store/api/gems?limit=100&page=${page}`, {
-          signal: AbortSignal.timeout(30000),
-        });
-        if (!response.ok) throw new Error("Catalogue status " + response.status);
-        data = await response.json();
-        break;
-      } catch (error) {
-        if (attempt === 2) throw error;
-        await new Promise(resolve => setTimeout(resolve, 3000));
-      }
+  try {
+    let pages = 1;
+    for (let page = 1; page <= pages; page++) {
+      const response = await fetch(`https://api.sonegems.store/api/gems?limit=100&page=${page}`, {
+        signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error("Catalogue status " + response.status);
+      const data = await response.json();
+      if (!Array.isArray(data.gems) || !Number.isInteger(data.totalPages) || data.totalPages < 0 || data.totalPages > 1000)
+        throw new Error("Unexpected catalogue response");
+      pages = data.totalPages;
+      for (const {id} of data.gems) ids.add(id);
     }
-    if (!Array.isArray(data.gems) || !Number.isInteger(data.totalPages) || data.totalPages < 0 || data.totalPages > 1000)
-      throw new Error("Unexpected catalogue response");
-    pages = data.totalPages;
-    for (const {id} of data.gems) {
-      if (typeof id !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(id)) throw new Error("Invalid product id");
-      ids.add(id);
-    }
+  } catch {
+    console.warn("Live catalogue unavailable; using saved public routes.");
+    for (const id of JSON.parse(readFileSync("catalogue-routes.json","utf8"))) ids.add(id);
   }
   for (const id of ids) {
+    if (typeof id !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(id)) throw new Error("Invalid product id");
     const dir = join(root, "gems", id);
     mkdirSync(dir, {recursive:true});
     copyFileSync(index, join(dir, "index.html"));
