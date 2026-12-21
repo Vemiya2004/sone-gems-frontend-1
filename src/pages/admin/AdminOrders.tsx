@@ -1,3 +1,4 @@
+import {Dispatch} from "@/components/Fulfilment";
 import { orderTab } from "@/hooks/useOrderAlerts";
 import { useAuth } from "@/context/AuthContext";
 import { sessionFetch } from "@/lib/sessionFetch";
@@ -259,6 +260,7 @@ export default function AdminOrders() {
 
           {viewOrder && (
             <div className="space-y-6 mt-2">
+              {viewOrder.pickupType==="shipping" && <Dispatch key={viewOrder.id} order={viewOrder}/>}
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <p className="text-slate-400 text-xs mb-1">Date</p>

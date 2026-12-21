@@ -1,3 +1,4 @@
+import { ShippingRates } from "./ShippingRates";
 import { StoreEditor } from "./StoreEditor";
 import { ActivityLog } from "./ActivityLog";
 import { FactorSettings } from "@/components/auth/FactorPrompt";
@@ -39,7 +40,7 @@ export default function AdminSettings() {
         <h1 className="text-2xl font-bold text-slate-100">Settings</h1>
       </div>
 
-      {isAdmin && <StoreEditor />}
+      {isAdmin && <><StoreEditor /><ShippingRates /></>}
       <div className="grid xl:grid-cols-2 gap-6">
         <FactorSettings />
         {isAdmin && <ActivityLog />}

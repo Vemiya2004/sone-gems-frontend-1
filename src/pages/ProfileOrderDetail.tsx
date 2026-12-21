@@ -1,3 +1,4 @@
+import {Shipment} from "@/components/Fulfilment";
 import { StoreImage } from "@/components/shared/StoreImage";
 import { getGetOrderQueryKey } from "@/api-client";
 import React from "react";
@@ -106,6 +107,7 @@ export default function ProfileOrderDetail() {
                 <div className="text-sm space-y-1">
                   <p className="font-medium">{order.shippingDetails?.fullName}</p>
                   <p>{order.shippingDetails?.address}</p>
+                  {shipping && order.shippingDetails && <Shipment id={order.id} details={order.shippingDetails}/>}
                   {order.shippingDetails?.addressLine2 && <p>{order.shippingDetails.addressLine2}</p>}
                   <p>{[order.shippingDetails?.city,order.shippingDetails?.postalCode].filter(Boolean).join(", ")}</p>
                 </div>

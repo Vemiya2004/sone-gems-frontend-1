@@ -3,7 +3,7 @@ import {useEffect,useState} from "react"
 import stones from "../stones.json"
 import {Link} from "wouter"
 import {MessageCircle,X} from "lucide-react"
-import {useListGems} from "@/api-client"
+import {useListGems,getListGemsQueryKey} from "@/api-client"
 import {useFormatCurrency} from "@/hooks/useFormatCurrency"
 
 const list=[...stones].sort((a,b)=>a.name.localeCompare(b.name))
@@ -32,7 +32,7 @@ export function Education(){
 
 function Answers(){
  const [query,set]=useState("")
- const {data,isError}=useListGems({limit:100},{query:{staleTime:0,refetchOnMount:"always"}})
+ const {data,isError}=useListGems({limit:100},{query:{queryKey:getListGemsQueryKey({limit:100}),staleTime:0,refetchOnMount:"always"}})
  const format=useFormatCurrency()
  const si=/[\u0d80-\u0dff]/.test(query)
  const q=query.toLowerCase()

@@ -1,3 +1,4 @@
+import { customFetch } from "@/api-client/custom-fetch";
 import { useShop } from "@/lib/storeContact";
 import { PurchaseSummary } from "./Cart";
 import { sessionFetch } from "@/lib/sessionFetch";
@@ -60,7 +61,15 @@ export default function Checkout() {
     appointmentTime: "",
   });
 
-  const shippingCost = flow === "delivery" ? (deliveryPayment === "cod" ? 19900 : (total > 100000 ? 0 : 1500)) : 0;
+  const [fees,setFees]=useState<Record<string,number>>({});
+  const [country,setCountry]=useState("LK");
+  const [region,setRegion]=useState("");
+  const foreign=flow==="delivery" && country!=="LK";
+  const countries=new Intl.DisplayNames(["en"],{type:"region"});
+  React.useEffect(()=>{
+    customFetch<Record<string,number>>("/api/shipping/rates").then(setFees).catch(()=>setFees({}));
+  },[]);
+  const shippingCost = foreign ? fees[country] : flow === "delivery" ? (deliveryPayment === "cod" ? 19900 : (total > 100000 ? 0 : 1500)) : 0;
   const finalTotal = total + shippingCost;
 
   React.useEffect(() => {
@@ -109,7 +118,7 @@ export default function Checkout() {
       phone2: details.phone2 || undefined,
       whatsapp: details.whatsapp || undefined,
       ...(flow === "delivery" ? {
-        address: details.address,
+        countryCode:country, region:region.trim(), address: details.address,
         addressLine2: details.addressLine2 || undefined,
         city: details.city,
         postalCode: details.postalCode,
@@ -322,6 +331,18 @@ export default function Checkout() {
               <h2 className="text-3xl text-primary mb-6">Customer Details</h2>
               <div className="grid md:grid-cols-2 gap-5 mb-8">
                 <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="country">Delivery country</Label>
+                  <select id="country" className="w-full border bg-background p-3" value={country} onChange={e=>{
+                    setCountry(e.target.value); setDeliveryPayment("card"); setRegion("");
+                    setDetails(d=>({...d,locationLat:"",locationLng:"",locationText:"",deliveryAddress:"",postalCode:"",city:"",address:"",addressLine2:""}));
+                  }}>
+                    <option value="LK">Sri Lanka</option>
+                    {Object.keys(fees).sort().map(code=><option key={code} value={code}>{countries.of(code)}</option>)}
+                  </select>
+                  <p className="text-sm text-muted-foreground">Destination missing? <Link href="/contact" className="underline">Request a shipping quote</Link></p>
+                  {foreign && <><Label htmlFor="region">State, province or prefecture</Label><Input id="region" value={region} onChange={e=>setRegion(e.target.value)} /></>}
+                </div>
+                <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="fullName">Full Name *</Label>
                   <Input id="fullName" required value={details.fullName} onChange={updateDetail("fullName")} />
                 </div>
@@ -331,7 +352,7 @@ export default function Checkout() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone1">Primary Phone *</Label>
-                  <Input id="phone1" type="tel" required value={details.phone1} onChange={updateDetail("phone1")} placeholder="+94 7X XXX XXXX" />
+                  <Input id="phone1" type="tel" pattern={foreign?"[+][1-9][0-9]{6,14}":undefined} title={foreign?"Use + and country code, digits only":undefined} required value={details.phone1} onChange={updateDetail("phone1")} placeholder={foreign?"+818012345678":"+94 7X XXX XXXX"} />
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="phone2">Secondary Phone</Label>
@@ -354,8 +375,8 @@ export default function Checkout() {
                   <Input id="city" required value={details.city} onChange={updateDetail("city")} />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="postalCode">Postal Code *</Label>
-                  <Input id="postalCode" required value={details.postalCode} onChange={updateDetail("postalCode")} />
+                  <Label htmlFor="postalCode">Postal Code {foreign && country!=="JP"?"(if applicable)":"*"}</Label>
+                  <Input id="postalCode" required={!foreign || country==="JP"} value={details.postalCode} onChange={updateDetail("postalCode")} />
                 </div>
 
                 <div className="space-y-4 md:col-span-2 mt-4 pt-4 border-t border-border">
@@ -368,9 +389,9 @@ export default function Checkout() {
                     >
                       <CreditCard className="h-6 w-6 mb-2 text-primary" />
                       <span className="font-semibold">Card Payment</span>
-                      <span className="text-xs text-muted-foreground mt-1">Standard shipping fee (Rs. 1,500). Free for orders over Rs. 100,000.</span>
+                      <span className="text-xs text-muted-foreground mt-1">{foreign ? "Shipping · "+formatCurrency(shippingCost)+". Import charges excluded." : "Standard shipping fee (Rs. 1,500). Free for orders over Rs. 100,000."}</span>
                     </button>
-                    <button
+                    {!foreign && <button
                       type="button"
                       aria-pressed={deliveryPayment==="cod"} onClick={() => setDeliveryPayment("cod")}
                       className={`flex flex-col items-start p-4 border text-left transition-all ${deliveryPayment === "cod" ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50"}`}
@@ -378,7 +399,7 @@ export default function Checkout() {
                       <Banknote className="h-6 w-6 mb-2 text-primary" />
                       <span className="font-semibold">Cash On Delivery</span>
                       <span className="text-xs text-muted-foreground mt-1">Special shipping fee of Rs. 19,900 applies for this option.</span>
-                    </button>
+                    </button>}
                   </div>
                 </div>
               </div>
@@ -432,7 +453,7 @@ export default function Checkout() {
           {step === 2 && flow === "delivery" && (
             <div className="p-5 sm:p-8 xl:p-10">
               <h2 className="text-3xl text-primary mb-2">Confirm Delivery Location</h2>
-              <p className="text-muted-foreground mb-6">
+              {foreign ? <div className="border p-5 space-y-2"><strong>{details.fullName}</strong><p>{[details.address,details.addressLine2,details.city,region,details.postalCode,countries.of(country)].filter(Boolean).join(", ")}</p><p>{details.phone1}</p><p>Check the address and country code before continuing. Import duties and taxes may be payable on arrival.</p></div> : <><p className="text-muted-foreground mb-6">
                 Search for your area or tap on the map to pin your exact delivery location.
               </p>
 
@@ -452,13 +473,13 @@ export default function Checkout() {
                   setDetails((d) => ({ ...d, locationText: val }))
                 }
                 errorMessage={locationError}
-              />
+              /></>}
 
               <div className="flex justify-between mt-6">
                 <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
                 <Button
                   onClick={() => {
-                    if (!isValidCoordinates(details.locationLat, details.locationLng)) {
+                    if (!foreign && !isValidCoordinates(details.locationLat, details.locationLng)) {
                       setLocationError("Please select a valid delivery location on the map before continuing.");
                       return;
                     }
@@ -488,7 +509,7 @@ export default function Checkout() {
                       <>
                         <p>{details.address}</p>
                         {details.addressLine2 && <p>{details.addressLine2}</p>}
-                        <p>{details.city}, {details.postalCode}</p>
+                        <p>{[details.city,region,details.postalCode,countries.of(country)].filter(Boolean).join(", ")}</p>
                       </>
                     )}
                     <p className="mt-2">{details.phone1}</p>
