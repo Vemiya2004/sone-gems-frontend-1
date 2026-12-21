@@ -13,7 +13,7 @@ if (!localStorage.getItem("wg_session")?.startsWith("web.")) {
 setAuthTokenGetter(() => localStorage.getItem("wg_session"));
 
 // GitHub Pages serves directory entry points with a trailing slash.
-if (/^\/admin(?:\/[^/]+)?\/$/.test(location.pathname)) {
+if (/^\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*\/$/.test(location.pathname)) {
   history.replaceState(history.state, "", location.pathname.slice(0, -1) + location.search + location.hash);
 }
 

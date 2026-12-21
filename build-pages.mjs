@@ -6,7 +6,7 @@ const root = "dist/public";
 const index = join(root, "index.html");
 copyFileSync(index, join(root, "404.html"));
 const routes = readFileSync("src/App.tsx", "utf8");
-for (const [, route] of routes.matchAll(/<Route\s+path="\/(admin(?:\/[a-z0-9-]+)?)"/g)) {
+for (const [, route] of routes.matchAll(/<Route\s+path="\/([a-z0-9-]+(?:\/[a-z0-9-]+)*)"/g)) {
   const dir = join(root, route);
   mkdirSync(dir, { recursive: true });
   copyFileSync(index, join(dir, "index.html"));
@@ -21,3 +21,38 @@ const guide = readFileSync(index,"utf8")
 mkdirSync(join(root,"educational"),{recursive:true});
 const {writeFileSync}=await import("node:fs");
 writeFileSync(join(root,"educational/index.html"),guide);
+
+// Only create public product entry points. Prices and availability stay live.
+if (process.env.VITE_API_URL === "https://api.sonegems.store") {
+  const ids = new Set();
+  let pages = 1;
+  for (let page = 1; page <= pages; page++) {
+    let data;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch(`https://api.sonegems.store/api/gems?limit=100&page=${page}`, {
+          signal: AbortSignal.timeout(30000),
+        });
+        if (!response.ok) throw new Error("Catalogue status " + response.status);
+        data = await response.json();
+        break;
+      } catch (error) {
+        if (attempt === 2) throw error;
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+    }
+    if (!Array.isArray(data.gems) || !Number.isInteger(data.totalPages) || data.totalPages < 0 || data.totalPages > 1000)
+      throw new Error("Unexpected catalogue response");
+    pages = data.totalPages;
+    for (const {id} of data.gems) {
+      if (typeof id !== "string" || !/^[a-z0-9_-]{1,100}$/i.test(id)) throw new Error("Invalid product id");
+      ids.add(id);
+    }
+  }
+  for (const id of ids) {
+    const dir = join(root, "gems", id);
+    mkdirSync(dir, {recursive:true});
+    copyFileSync(index, join(dir, "index.html"));
+  }
+  console.log("Public product pages:", ids.size);
+}
